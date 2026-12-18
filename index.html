@@ -38,9 +38,17 @@
 @media(max-width:1050px){.play-v2{display:block;overflow-x:auto}.layout-v2{width:100%;aspect-ratio:auto;display:block}.board-wrap-v2{width:100%;height:auto;aspect-ratio:1170/940}.board-v2{height:100%}.panel-v2{min-height:700px;border-left:0;border-top:5px solid #bb975e}.status-v2{min-height:75px}.quiz-title{min-height:65px}.dice-zone{min-height:125px}.quiz-content{gap:12px}.analysis-box{min-height:110px}.question-v2{min-height:95px}.map-inventory{border-radius:14px}}
 @media(max-width:600px){.board-wrap-v2{min-width:660px}.panel-v2{min-width:0}.map-inventory strong{font-size:.8rem}.bag-slot small{display:none}.quiz-title{font-size:1.5rem}}
 @media(prefers-reduced-motion:reduce){.token-v2.walking{animation:none}}
-/* Keep the complete explanation visible beside the board at classroom sizes. */
-.quiz-content{gap:5px;padding:1.5% 4%}
-.question-v2{min-height:69px;padding:2% 4%;font-size:clamp(1.12rem,1.65vw,1.6rem)}
+/* Scroll the quiz as a whole so long text keeps its full height. */
+.quiz-content{gap:7px;padding:9px 4%}
+.quiz-content > *{flex-shrink:0}
+.question-v2{
+  display:block;
+  min-height:0;
+  padding:10px 12px;
+  font-size:clamp(1rem, 1.25vw, 1.3rem);
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
 .panel-v2 .answers{gap:5px}
 .panel-v2 .option{min-height:47px;padding:4px 10px;font-size:clamp(.85rem,1.18vw,1.2rem)}
 .panel-v2 .answers+p.small{display:none}
