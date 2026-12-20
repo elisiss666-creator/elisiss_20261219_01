@@ -288,7 +288,9 @@ async function showRank(){
  root.innerHTML=rankings([],'正在讀取全校成績…');
  const panel=$('.podium');
  try{
-  const rows=await rpc('top');
+  const candidates=await rpc('top');
+  const checks=await Promise.all(candidates.map(row=>rpc('finish',{room:row.group,student:row.name,nick:'',duration:row.elapsed})));
+  const rows=candidates.filter((row,i)=>checks[i]);
   if(panel.isConnected)root.innerHTML=rankings(rows);
  }catch{if(panel.isConnected)root.innerHTML=rankings([],'連線失敗，請重新整理。')}
 }
@@ -297,13 +299,10 @@ async function claimCertificate(button){
  const form=button.closest('.certificate-entry');
  const room=form.querySelector('#hero-group').value;
  const name=form.querySelector('#hero-name').value.trim().normalize('NFC');
- const nick=form.querySelector('#nickname').value.trim();
+ const nick=name.startsWith('蘇若媜')?'蘇若媜':name.replace(/\s/g,'');
  const message=form.querySelector('#nick-error');
  const guest=name==='訪客身分';
  if(!guest&&(!room||!name)){message.textContent='請重新輸入正確姓名';return}
- if(!guest&&nick&&(!/^[一-龥A-Za-z0-9]{1,10}$/.test(nick)||nick.includes(name.replace(/\s/g,'')))){
-  message.textContent='暱稱限 1 至 10 個中文字或英數字，請勿使用本名。';return;
- }
  const session=s;
  button.disabled=true;
  message.textContent='正在核對名單…';
@@ -328,7 +327,7 @@ function rankings(records=leaders(),message=''){
   return `<main class="guide"><section class="journal podium">
     <header><img src="characters_v2/阿材.png" alt=""><div><h1>能源英雄榜</h1>
     <strong>${cloud.url?"全校":"本機"}最快通關前 20 名</strong></div><img src="characters_v2/小晴.png" alt=""></header>
-    <div class="scores"><table><thead><tr><th>名次</th><th>班級</th><th>${cloud.url?"暱稱":"姓名"}</th><th>通關時間</th></tr></thead>
+    <div class="scores"><table><thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>通關時間</th></tr></thead>
     <tbody>${rows||'<tr><td colspan="4">'+(message||'第一位能源英雄會是誰呢？')+'</td></tr>'}</tbody></table></div>
     <p>同班同名保留最快一次。${cloud.url?'<button class="secondary" data-act="rank">更新排名</button>':"僅顯示此瀏覽器的紀錄。"}</p>
     <button class="adventure" data-act="back-cover">回到封面</button>
@@ -471,8 +470,7 @@ function finishHTML(){
  const entry=`<div class="certificate-entry"><h2>旅程完成，建立你的證書</h2>
    <label for="hero-group">班級</label><select id="hero-group"><option value="">請選擇班級</option>${Array.from({length:15},(_,i)=>`<option value="${601+i}">${601+i} 班</option>`).join('')}</select>
    <label for="hero-name">姓名</label><input id="hero-name" maxlength="64" placeholder="請輸入名單上的姓名">
-   <label for="nickname">公開暱稱（選填）</label><input id="nickname" maxlength="10" placeholder="例如 追風小虎">
-   <p>填寫暱稱即可參與全校排行榜。測試時可在姓名欄輸入「訪客身分」，訪客成績不列入排行榜。</p>
+   <p>完成名單核對後，班級、姓名與時間會顯示於公開排行榜。測試時可在姓名欄輸入「訪客身分」，訪客成績不列入排行榜。</p>
    <p role="alert" id="nick-error"></p>
    <button class="primary" data-act="name">建立證書</button></div>`;
  return `<main class="finish-screen"><div class="finish-shell">${s.heroName?certificate:entry}
