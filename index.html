@@ -273,17 +273,44 @@ function recordHero(){
   try{localStorage.setItem(BOARD,JSON.stringify(fastest([...leaders(),row])))}
   catch{storageError=true}
 }
-function rankings(){
-  const rows=leaders().map((row,i)=>`
+const cloud={url:'https://tozytvuruateuyljumjb.supabase.co',key:'sb_publishable_rau4EBvVOTvv8MPhbgDr5Q_qA3rcu_a'};
+async function rpc(method,body={}){
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const res=await fetch(cloud.url+'/rest/v1/rpc/energy_'+method,{method:'POST',headers:{apikey:cloud.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal,cache:'no-store'});
+  if(!res.ok)throw Error('排行榜暫時無法連線');
+  if(method==='top')return fastest(await res.json());
+ }finally{clearTimeout(timer)}
+}
+async function showRank(){
+ if(!cloud.url){root.innerHTML=rankings(leaders());return}
+ root.innerHTML=rankings([],'正在讀取全校成績…');
+ const panel=$('.podium');
+ try{
+  const rows=await rpc('top');
+  if(panel.isConnected)root.innerHTML=rankings(rows);
+ }catch{if(panel.isConnected)root.innerHTML=rankings([],'連線失敗，請重新整理。')}
+}
+async function uploadScore(){
+ const status=$('#sync-score');
+ if(!status||!s.finished||s.pos<60||!s.nick)return;
+ status.textContent='正在送出成績…';
+ try{
+  await rpc('submit',{room:s.group,nick:s.nick,duration:Math.round(s.elapsed)});
+  status.textContent='成績已送出，最快的 20 名會登上全校榜。';
+ }catch{status.innerHTML='未送出成績 <button class="secondary" data-act="retry-score">重試</button>'}
+}
+function rankings(records=leaders(),message=''){
+  const rows=records.map((row,i)=>`
     <tr><td>${['🥇','🥈','🥉'][i]||i+1}</td>
     <td>${escapeHTML(row.group||'—')}</td><td>${escapeHTML(row.name)}</td>
     <td>${formatTime(row.elapsed)}</td></tr>`).join('');
   return `<main class="guide"><section class="journal podium">
     <header><img src="characters_v2/阿材.png" alt=""><div><h1>能源英雄榜</h1>
-    <strong>本機最快通關前 20 名</strong></div><img src="characters_v2/小晴.png" alt=""></header>
-    <div class="scores"><table><thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>通關時間</th></tr></thead>
-    <tbody>${rows||'<tr><td colspan="4">第一位能源英雄會是誰呢？</td></tr>'}</tbody></table></div>
-    <p>僅顯示此瀏覽器的紀錄，同班同名保留最快一次。</p>
+    <strong>${cloud.url?"全校":"本機"}最快通關前 20 名</strong></div><img src="characters_v2/小晴.png" alt=""></header>
+    <div class="scores"><table><thead><tr><th>名次</th><th>班級</th><th>${cloud.url?"暱稱":"姓名"}</th><th>通關時間</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="4">'+(message||'第一位能源英雄會是誰呢？')+'</td></tr>'}</tbody></table></div>
+    <p>同班同名保留最快一次。${cloud.url?'<button class="secondary" data-act="rank">更新排名</button>':"僅顯示此瀏覽器的紀錄。"}</p>
     <button class="adventure" data-act="back-cover">回到封面</button>
   </section></main>`;
 }
@@ -337,7 +364,7 @@ function useItem(index){if(!['answer','correct'].includes(s.phase))return;let id
 function initCatchCanvas(){let canvas=$('#catch-canvas');if(!canvas||mini?.running)return;let ctx=canvas.getContext('2d');ctx.clearRect(0,0,600,300);ctx.fillStyle='#26774a';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('按「開始接物挑戰」',300,135);ctx.font='18px sans-serif';ctx.fillText('移動籃子，接住符合題目的物品',300,175)}
 function startCatch(){let q=current();if(q?.type!=='catch'||s.phase!=='answer')return;let canvas=$('#catch-canvas'),ctx=canvas.getContext('2d');let items=shuffle([...q.good.map(x=>({text:x,good:true})),...q.bad.map(x=>({text:x,good:false}))]);mini={running:true,items,index:0,x:300,y:-35,last:performance.now(),basket:300};let progress=$('#catch-progress');const update=t=>{if(!mini?.running||s.screen!=='play'||s.phase!=='answer')return;let dt=Math.min(.06,(t-mini.last)/1000);mini.last=t;mini.y+=dt*75;ctx.clearRect(0,0,600,300);ctx.fillStyle='#dff4ff';ctx.fillRect(0,0,600,300);ctx.fillStyle='#417a48';ctx.fillRect(0,265,600,35);ctx.fillStyle='#f8a43c';ctx.fillRect(mini.basket-55,250,110,28);ctx.fillStyle='#2c2118';ctx.font='bold 20px sans-serif';ctx.textAlign='center';let item=mini.items[mini.index];ctx.fillStyle='#fff7dc';ctx.strokeStyle='#a67a45';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(mini.x-110,mini.y-18,220,45,12);ctx.fill();ctx.stroke();ctx.fillStyle='#34251a';ctx.fillText(item.text,mini.x,mini.y+10);progress.textContent=`第 ${mini.index+1} / 6 件：接住符合題目的物品`;if(mini.y>=235){let caught=Math.abs(mini.x-mini.basket)<80;if(caught!==item.good){mini.running=false;s.attempts++;wrong();return}mini.index++;if(mini.index>=6){mini.running=false;s.attempts++;correct();return}mini.y=-35;mini.x=100+Math.random()*400}requestAnimationFrame(update)};requestAnimationFrame(update);canvas.onpointermove=e=>{let r=canvas.getBoundingClientRect();mini.basket=Math.max(55,Math.min(545,(e.clientX-r.left)*600/r.width))};canvas.onpointerdown=canvas.onpointermove}
 document.addEventListener('keydown',e=>{if(!mini?.running)return;if(e.key==='ArrowLeft')mini.basket=Math.max(55,mini.basket-45);if(e.key==='ArrowRight')mini.basket=Math.min(545,mini.basket+45)});
-document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b)return;let act=b.dataset.act,i=Number(b.dataset.i);if(act==='rank'){root.innerHTML=rankings();return}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b)return;let act=b.dataset.act,i=Number(b.dataset.i);if(act==='retry-score'){uploadScore();return}if(act==='rank'){showRank();return}
 if(act==='back-cover'){render();return}
 if(act==='modal'){let f=modal?.buttons[i]?.run;closeModal();f?.();return}if(act==='reset'){
   openModal({icon:'↻',title:'重新開始旅程？',body:'重新開始會取代上次的進度。',buttons:[
@@ -358,7 +385,13 @@ if(act==='story'){newGame();return}if(act==='tutorial'){setScreen('tutorial');re
   const group=$('#hero-group').value.trim();
   if(!group){$('#hero-group').focus();return}
   s.group=group.slice(0,8);
-  let v=$('#hero-name')?.value.trim();if(!v){$('#hero-name')?.focus();return}s.heroName=v.slice(0,16);recordHero();save();render();return}if(act==='restart'){newGame();return}if(act==='home'){setScreen('intro');return}});
+  let v=$('#hero-name')?.value.trim();if(!v){$('#hero-name')?.focus();return}if(cloud.url){
+ const nick=$('#nickname').value.trim();
+ if(nick&&(!/^[一-龥A-Za-z0-9]{1,10}$/.test(nick)||nick.includes(v)||!/^[一二三四五六七八九十年級班甲乙丙丁戊己庚辛壬癸0-9A-Za-z]{1,8}$/.test(s.group))){
+ $('#nick-error').textContent='班級請填 603 或六年三班，暱稱限中文或英數，請勿使用本名。';return}
+ s.nick=nick;
+}
+s.heroName=v.slice(0,16);if(!cloud.url)recordHero();save();render();if(cloud.url&&s.nick)uploadScore();return}if(act==='restart'){newGame();return}if(act==='home'){setScreen('intro');return}});
 document.addEventListener('visibilitychange',()=>{if(!s)return;if(document.hidden&&s.startedAt){s.elapsed+=now()-s.startedAt;s.startedAt=null;save()}else if(!document.hidden&&s.screen==='play'&&!s.startedAt){s.startedAt=now();save()}});
 // Layout aligned to the teacher's original 1672 × 940 reference artwork.
 // The visible board is the left 1170 px. The path coordinates remain data.
@@ -429,10 +462,12 @@ function finishHTML(){
  const entry=`<div class="certificate-entry"><h2>旅程完成，建立你的證書</h2>
    <label for="hero-group">班級</label><input id="hero-group" maxlength="8" placeholder="例如六年三班">
    <label for="hero-name">姓名</label><input id="hero-name" maxlength="16" placeholder="你的姓名">
-   <p>班級、姓名及通關時間會記錄在本機排行榜。</p>
+   ${cloud.url?`<label for="nickname">公開暱稱（選填）</label><input id="nickname" maxlength="10" placeholder="例如 追風小虎">
+   <p>填寫暱稱即送出班級、暱稱與時間，任何人都能查看前 20 名。姓名只用於證書。留空即可只領證書。</p><strong role="alert" id="nick-error"></strong>`:'<p>班級、姓名及通關時間會記錄在本機排行榜。</p>'}
    <button class="primary" data-act="name">建立證書</button></div>`;
  return `<main class="finish-screen"><div class="finish-shell">${s.heroName?certificate:entry}
    <div class="finish-actions">${s.heroName?'<p>📸 請將上方證書截圖繳交</p>':''}
+   ${s.nick?'<div id="sync-score" role="status"></div>':''}
    ${storageError?'此瀏覽器無法儲存紀錄。':''}
    <button class="primary" data-act="restart">重新挑戰</button>
    <button class="secondary" data-act="home">回首頁</button></div></div></main>`;
