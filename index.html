@@ -208,7 +208,7 @@ function eventArt(p){if(p.kind==='treasure')return '寶箱插畫_v2.png';if(p.ki
 const clamp=n=>Math.max(0,Math.min(60,n));
 const now=()=>Date.now();
 let s=null,modal=null,mini=null,playingAudio=null,interval=null,storageError=false;
-const fresh=()=>({edition:3,revision:2,mistakes:[],streak:0,deductions:0,assisted:false,screen:'intro',character:0,pos:0,correct:0,attempts:0,wrong:0,help:1,phase:'answer',qid:null,deck:[],options:[],selected:[],leftOrder:[],rightOrder:[],pairs:[],order:[],orderPicked:[],removed:[],inventory:[],badges:[],lastBack:null,pendingDice:null,usedItemTurn:false,rollValue:0,pendingEvent:null,readAt:0,startedAt:null,elapsed:0,sound:true,finished:false});
+const fresh=()=>({edition:3,revision:2,mistakes:[],points:0,misses:0,screen:'intro',character:0,pos:0,correct:0,attempts:0,wrong:0,help:1,phase:'answer',qid:null,deck:[],options:[],selected:[],leftOrder:[],rightOrder:[],pairs:[],order:[],orderPicked:[],removed:[],inventory:[],badges:[],lastBack:null,pendingDice:null,usedItemTurn:false,rollValue:0,pendingEvent:null,readAt:0,startedAt:null,elapsed:0,sound:true,finished:false});
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){storageError=true;$('#save-note')?.classList.remove('hidden')}}
 function load(){try{const v=JSON.parse(localStorage.getItem(SAVE));if(v&&v.screen&&Array.isArray(v.deck))return {...fresh(),...v,edition:v.edition||2,revision:v.revision||1,help:Math.min(1,Math.max(0,Number(v.help)||0))}}catch(e){storageError=true}return fresh()}
 function sound(name){if(!s.sound)return;try{if(playingAudio){playingAudio.pause();playingAudio.currentTime=0}let a=new Audio('sound/'+name+'.mp3');a.volume=name==='wrong'||name==='crisis'?.23:.38;playingAudio=a;a.play().catch(()=>{})}catch(e){}}
@@ -226,11 +226,7 @@ function pickQuestion(){
   s.qid=s.deck.pop();
   Object.assign(s,{phase:'answer',pendingDice:null,usedItemTurn:false,rollValue:0,pendingEvent:null,hint:''});
   prepareQuestion();
-  s.assisted=s.streak===3;
-  if(s.assisted){
-    s.streak=0;
-    s.deductions=(s.deductions||0)+5;
-  }
+  s.misses=0;
   save();
   sound('quiz');
 }
@@ -273,7 +269,7 @@ function tutorialHTML(){
     <header><span>能源島　✦　冒險手冊</span><h1>50 題，挑戰第 60 格！</h1></header>
     <div class="guide-grid">
       <article><img src="characters_v2/小晴.png" alt=""><h2>選好夥伴，開始答題</h2>單選挑一個，複選要全部選對。每題只有一次機會，每局可以求救一次。</article>
-      <article><img src="card_art/item-2.png" alt=""><h2>答對，擲骰前進</h2>先讀解析，等 3 秒再擲骰。答錯退 3 格並回顧。連錯 3 題，下一題自動提示，挑戰分數扣 5 分。</article>
+      <article><img src="card_art/item-2.png" alt=""><h2>答對，擲骰前進</h2>先讀解析，等 3 秒再擲骰。遇到難題時，讀一讀提示，再想想看。</article>
       <article><img src="寶箱插畫_v2.png" alt=""><h2>停在特殊格，翻卡！</h2>走回同一格也能再抽。背包可放 4 件道具，防護盾會自動擋下一次倒退。</article>
       <article><img src="證書底圖_v2.png" alt=""><h2>抵達終點，領證書</h2>第 50 題答對還能擲骰。最後移動和事件結束後，未到第 60 格就挑戰失敗。</article>
     </div>
@@ -363,8 +359,7 @@ async function claimCertificate(button){
  finally{button.disabled=false}
 }
 function challengePoints(run){
-  const accuracy=run.attempts?Math.round(100*run.correct/run.attempts):0;
-  return Math.max(0,accuracy-(run.deductions||0));
+  return run.attempts?Math.max(0,Math.round(25*run.points/run.attempts)):0;
 }
 function rankings(records=leaders(),message='',legacy=false){
   const rows=records.map((row,i)=>`
@@ -384,7 +379,7 @@ function render(){root.innerHTML=s.screen==='intro'?introHTML():s.screen==='stor
 function showModal(){if(!modal)return;let old=$('#overlay');old?.remove();let box=document.createElement('div');box.id='overlay';box.className='overlay';box.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${modal.image?`<img class="modal-art" src="${escapeHTML(modal.image)}" alt="${escapeHTML(modal.title)}插畫">`:`<div class="event-art">${modal.icon||'✨'}</div>`}<h2>${escapeHTML(modal.title)}</h2><p>${escapeHTML(modal.body)}</p><div class="actions">${modal.buttons.map((b,i)=>`<button class="${i===0?'primary':'secondary'}" data-act="modal" data-i="${i}">${escapeHTML(b.label)}</button>`).join('')}</div></div>`;document.body.append(box)}
 function openModal(m){modal=m;showModal()}
 function closeModal(){modal=null;$('#overlay')?.remove()}
-function move(delta,{event=false}={}){let old=s.pos;if(delta<0){if(s.inventory.includes('shield')){s.inventory.splice(s.inventory.indexOf('shield'),1);openModal({icon:'🛡️',title:'防護盾啟動',body:`成功抵銷倒退 ${-delta} 格。${event?'事件原因仍值得思考。':'答錯仍會記錄一次嘗試。'}`,buttons:[{label:'知道了',run:()=>{}}]});sound('positive');save();render();return} s.lastBack=old}else s.lastBack=null;s.pos=clamp(s.pos+delta);save();render();if(s.pos>=60)complete()}
+function move(delta,{event=false}={}){let old=s.pos;if(delta<0){if(s.inventory.includes('shield')){s.inventory.splice(s.inventory.indexOf('shield'),1);openModal({icon:'🛡️',title:'防護盾啟動',body:`成功抵銷倒退 ${-delta} 格。${event?'事件原因仍值得思考。':'請閱讀解析並完成訂正。'}`,buttons:[{label:'知道了',run:()=>{}}]});sound('positive');save();render();return} s.lastBack=old}else s.lastBack=null;s.pos=clamp(s.pos+delta);save();render();if(s.pos>=60)complete()}
 function complete(won=true){
   if(s.finished)return;
   if(s.startedAt)s.elapsed+=now()-s.startedAt;
@@ -419,9 +414,9 @@ function mistakeHTML(entry,full=true){
 function reviewSummary(){
   const base=s.attempts?Math.round(100*s.correct/s.attempts):0;
 
-  const deduction=s.deductions||0;
+
   const count=s.mistakes?.length||0;
-  return `<div class="review-summary">挑戰分數 <strong>${challengePoints(s)} 分</strong>（正確率 ${base}% · 自動提示扣 ${deduction} 分）
+  return `<div class="review-summary">挑戰分數 <strong>${challengePoints(s)} 分</strong>（累積 ${s.points} 分 · 正確率 ${base}%）
     ${count?`<button class="primary" data-act="review">錯題回顧（${count} 題）</button>`:s.wrong?'舊進度未記錄選項':'全部答對！'}</div>`;
 }
 function showReview(){
@@ -434,13 +429,58 @@ function showReview(){
   dialog.onclose=()=>dialog.remove();
   dialog.showModal();
 }
-function assistHTML(q){
-  if(!s.assisted)return '';
-  const answers=[].concat(q.answer);
-  const first=s.options.findIndex(ix=>answers.includes(ix));
-  const extra=answers.length>1?`，另外還有 ${answers.length-1} 個正解`:'';
-  return `<div class="rescue">💡 連錯三題，自動提示（扣 5 分）<br>${'ABCDE'[first]} 是正確選項${extra}。</div>`;
-}
+const clues=[
+  "先看看每一年是增加還是減少。",
+  "找出讓電器使用時間變長的改變。",
+  "留意小晴說的「新的電力來源」。",
+  "想想煤進入廠房後，能量如何轉換。",
+  "先想想庫存會怎麼變化。",
+  "檢查期間，居民仍然需要用電。",
+  "比較每塊板被遮住的時間。",
+  "想想材料要如何重新利用。",
+  "這份資料能代表不同季節嗎？",
+  "兩份紀錄的時間要能對得起來。",
+  "想想自然界補充能源的速度。",
+  "沿著電線，往發電的地方想。",
+  "留意熱能是從哪裡來的。",
+  "如果一條運輸路線中斷，還有其他選擇嗎？",
+  "全市需要的電量也可能改變。",
+  "先看看增加的量和原本的量相差多少。",
+  "從電廠到住家，中間還要經過什麼？",
+  "比較兩市對同一種燃料的依賴程度。",
+  "公平比較時，哪些條件要相同？",
+  "想想電廠供應的範圍有多大。",
+  "這幾天有沒有可能遇到特殊情況？",
+  "把設備從買進到使用的過程想一遍。",
+  "帳單上的金額受哪些因素影響？",
+  "看同一列的兩個數字相差多少。",
+  "想想哪些同學沒有機會回答問卷。",
+  "逐項想想教室裡的電器會多開還是少開。",
+  "想想怎麼減少冷氣需要帶走的熱。",
+  "分清楚產生電力和傳送電力的工作。",
+  "每個敘述都要對兩種燃料成立。",
+  "每一組裡的兩個能源都要符合分類。",
+  "分清楚發出的電和用掉的電。",
+  "留意兩種設備最後提供的是什麼。",
+  "想像載著長葉片的貨車正在過彎。",
+  "找出能幫忙縮小故障範圍的線索。",
+  "把每個選項分別套到風力和太陽能。",
+  "想想電力還可能儲存在哪裡。",
+  "讀一遍問句，看看它有沒有暗示立場。",
+  "車輛數量可以告訴你哪些事？",
+  "注意表格記錄的是全校還是個別教室。",
+  "畫一條時間線，看看船到時還剩多少煤。",
+  "除了風況，哪些事也會影響運轉？",
+  "依照面板的狀況，分別想想如何處理。",
+  "比較兩年五月的用電環境。",
+  "先看表格裡有哪些資料，哪些沒有。",
+  "分清楚願意做和實際做了什麼。",
+  "想想河水最後有多少能用來發電。",
+  "兩所學校的使用條件有哪些不同？",
+  "看看電力的去向，也想想垃圾如何處理。",
+  "先想哪些設備最不能中斷。",
+  "找出同一種設備在不同環境下的變化。"
+];
 function failureHTML(){
   return `<main class="guide"><section class="journal result">
     <img src="${PEOPLE[s.character].file}" alt=""><h1>這次挑戰失敗了</h1>
@@ -455,18 +495,55 @@ function triggerSpecial(){if(s.pos>=60){complete();return}let t=SPECIAL[s.pos];i
 else if(t==='item'){let id=random(Object.keys(ITEMS));p={kind:t,icon:'⚡',title:'道具補給',body:`獲得「${ITEMS[id].name}」：${ITEMS[id].desc}`,reward:{item:id}};sound('item')}
 else{event=t==='crisis'?random(NEG):random([...POS,...NEG]);p={kind:t,icon:event.move<0?'⚠️':'🌤️',title:event.title,body:`${event.body} ${event.item?'獲得防護盾。':`${event.move>0?'前進':'倒退'} ${Math.abs(event.move)} 格。`}`,reward:event};sound(event.move<0?'crisis':'positive')}
 s.pendingEvent=p;save();render();eventModal()}
-function correct(){s.streak=0;s.correct++;s.phase='correct';s.readAt=now();let q=current();if(!s.badges.includes(q.section))s.badges.push(q.section);sound('correct');save();render()}
+function correct(){s.points+=4-s.misses;s.correct++;s.phase='correct';s.readAt=now();let q=current();if(!s.badges.includes(q.section))s.badges.push(q.section);sound('correct');save();render()}
 function wrong(){
   s.wrong++;
-  s.streak=(s.streak||0)+1;
+  s.points-=3;
+  s.misses=3;
   s.mistakes??=[];
-  s.mistakes.push({id:s.qid,options:[...s.options],selected:[...s.selected]});
+  s.selected=[];
+  s.removed=[];
   s.phase='incorrect';
   s.penalty=s.inventory.includes('shield')?'防護盾抵銷倒退':'倒退 '+Math.min(3,s.pos)+' 格';
   sound('wrong');
   move(-3);
 }
-function submit(){let q=current();if(!q||s.phase!=='answer')return;if(!s.selected.length){openModal({icon:'💡',title:'先選答案',body:'選擇你認為合適的選項，再按確認。',buttons:[{label:'知道了',run:()=>{}}]});return}s.attempts++;let ok=q.type==='single'?s.selected[0]===q.answer:q.answer.length===s.selected.length&&q.answer.every(x=>s.selected.includes(x));ok?correct():wrong()}
+function matchesAnswer(q){
+  const keys=[].concat(q.answer);
+  return keys.length===s.selected.length&&keys.every(ix=>s.selected.includes(ix));
+}
+function retryPrompt(body){
+  openModal({icon:'💡',title:'再想一想',body,buttons:[{label:'重新嘗試',run:()=>{}}]});
+}
+function submit(){
+  const q=current();
+  if(!q||s.phase!=='answer'||modal)return;
+  if(!s.selected.length)return retryPrompt('請先選擇答案。');
+  if(matchesAnswer(q)){
+    s.attempts++;
+    correct();
+    return;
+  }
+  if(!s.misses)s.mistakes.push({id:q.id,options:[...s.options],selected:[...s.selected]});
+  s.misses++;
+  if(s.misses===3){
+    s.attempts++;
+    wrong();
+    return;
+  }
+  const tip=clues[q.id-1];
+  s.selected=[];
+  save();
+  render();
+  sound('wrong');
+  retryPrompt(tip);
+}
+function confirmCorrection(){
+  if(s.phase!=='incorrect'||modal)return;
+  if(!matchesAnswer(current()))return retryPrompt('請對照解析，重新選出正確答案。');
+  pickQuestion();
+  render();
+}
 function hint(){if(s.help<=0||s.phase!=='answer')return;s.help--;let q=current();s.hint=q.type==='catch'?'先判斷每件物品是否符合題目，再移動籃子。':q.type==='match'?'想想每個能源或情境可能造成的影響。':q.type==='order'?'先辨認資訊，再討論下一步。':q.type==='multi'?'不只一個選項符合，逐項檢查。':'試著找出與能源、用電或環境最直接相關的理由。';save();render()}
 function roll(){if(s.phase!=='correct')return;if(now()-s.readAt<3000){openModal({icon:'📖',title:'請仔細閱讀',body:'先看完解析，再擲骰前進。',buttons:[{label:'繼續閱讀',run:()=>{}}]});return}let a=rollDie(),b=s.pendingDice==='lucky'?rollDie():null;let n=b?Math.max(a,b):a;if(s.pendingDice==='double')n*=2;s.pendingDice=null;s.rollValue=n;s.phase='rolling';save();sound('dice-short');openModal({icon:'🎲',title:'擲骰子',body:b?`第一次 ${a} 點，重擲 ${b} 點，選擇較大的 ${n} 點！`:`擲出 ${n} 點！角色準備前進。`,buttons:[{label:'開始移動',run:()=>animateMove()}]})}
 let moving=false;
@@ -488,8 +565,8 @@ if(act==='modal'){let f=modal?.buttons[i]?.run;closeModal();f?.();return}if(act=
     {label:'保留進度',run:()=>{}},{label:'重新開始',run:newGame}]});
   return;
 }
-if(act==='next'&&s.phase==='incorrect'){pickQuestion();render();return}
-if(act==='story'){newGame();return}if(act==='tutorial'){setScreen('tutorial');return}if(act==='choose'){setScreen('choose');return}if(act==='character'){s.character=i;save();sound('select');render();return}if(act==='begin'){s.screen='play';s.startedAt=now();s.elapsed=0;pickQuestion();render();startTimer();return}if(act==='resume'){resume();return}if(act==='sound'){s.sound=!s.sound;if(!s.sound)stopSound();save();render();return}if(act==='option'){let q=current();if(s.phase!=='answer')return;if(q.type==='single')s.selected=[i];else s.selected=s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i];
+if(act==='next'){confirmCorrection();return}
+if(act==='story'){newGame();return}if(act==='tutorial'){setScreen('tutorial');return}if(act==='choose'){setScreen('choose');return}if(act==='character'){s.character=i;save();sound('select');render();return}if(act==='begin'){s.screen='play';s.startedAt=now();s.elapsed=0;pickQuestion();render();startTimer();return}if(act==='resume'){resume();return}if(act==='sound'){s.sound=!s.sound;if(!s.sound)stopSound();save();render();return}if(act==='option'){let q=current();if(!['answer','incorrect'].includes(s.phase))return;if(q.type==='single')s.selected=[i];else s.selected=s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i];
   save();
   for(const option of root.querySelectorAll('[data-act="option"]')){
     const selected=s.selected.includes(Number(option.dataset.i));
@@ -528,13 +605,14 @@ function panelHTML(){
   const solution=s.options.map((ix,j)=>key.includes(ix)?'ABCDE'[j]+'．'+q.options[ix]:'').filter(Boolean).join('、');
   let content='';
   if(answer){
-    content=assistHTML(q)+answerHTML(q)+`
+    content=answerHTML(q)+`
       <button class="primary submit-v2" data-act="submit">確認答案</button>
       <button class="help-v2" data-act="help" ${s.help?'':'disabled'}>求救提示 ${s.help}/1</button>
       ${s.hint?`<div class="hint">${escapeHTML(s.hint)}</div>`:''}`;
   }else if(wrong){
     const last=s.mistakes?.at(-1)??{id:q.id,options:s.options,selected:s.selected};
-    content=`<div class="rescue">錯題回顧 · ${s.penalty}${s.streak===3&&s.attempts<50?'。下一題會自動提示，扣 5 分。':''}</div>${mistakeHTML(last,false)}`;
+    content=`<div class="rescue">${s.penalty}。請閱讀解析，再到下方訂正。</div>
+      ${mistakeHTML(last,false)}<h3>請重新選出正確答案</h3>${answerHTML(q)}`;
   }else if(correct){
     content=`<div class="analysis-box"><span class="analysis-title">答案解析</span>
       <b>${correct?'答對了！':'答錯了，'+s.penalty}</b>
@@ -549,7 +627,7 @@ function panelHTML(){
       <div class="question question-v2" ${s.previousEdition?"hidden":""}>${promptHTML(q)}</div>${content}
     </div><div class="dice-zone">
       <button class="dice-v2" data-act="${wrong?'next':'roll'}" ${correct||wrong?'':'disabled'}>
-      ${wrong?(s.attempts>=50?'查看結果':'下一題'):correct?'🎲 擲骰子':answer?'答對後擲骰':'移動與事件結算中'}</button>
+      ${wrong?'確認訂正':correct?'🎲 擲骰子':answer?'答對後擲骰':'移動與事件結算中'}</button>
       <div class="play-extras"><span id="time-stat">${formatTime(s.elapsed+(s.startedAt?now()-s.startedAt:0))}</span>
       <button class="mute" data-act="sound">${s.sound?'🔊 音效開':'🔇 音效關'}</button></div></div></section>`;
 }
@@ -584,6 +662,11 @@ function finishHTML(){
 
 function enterHome(){
   s=load();
+  if(s.points===0&&s.deductions!==undefined){
+    s.points=Math.round(4*s.correct-s.attempts*s.deductions/25);
+    delete s.deductions;
+    if(s.phase==='incorrect'){s.selected=[];s.removed=[]}
+  }
   if(s.edition<3){
     const changed=new Set([13,14,15,16,18,23,24,26,38,39,40,42,44,47,48,49]);
     s.mistakes=s.mistakes.filter(entry=>!changed.has(entry.id));
