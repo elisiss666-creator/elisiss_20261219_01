@@ -165,6 +165,31 @@
 .energy-data[data-cols="5"]{table-layout:fixed}
 .energy-data[data-cols="5"] th{padding-inline:0;font-size:15px}
 @media(max-width:1100px){.energy-data td,.energy-data th{padding:6px 2px}}
+.staff-link{position:absolute;top:3%;right:2%;background:#114a39;color:#fff;border:2px solid #ffda84;padding:.55em 1.1em;box-shadow:0 3px 0 #13372888;border-radius:30px;font-weight:800;font-size:clamp(14px,1.3vw,22px)}
+.island-entry,.staff-panel{margin:auto;padding:clamp(16px,3vw,34px);color:#452e17;background:linear-gradient(155deg,#fffdf5,#fff1cb);border:4px solid #edbb58;border-radius:30px;max-height:94dvh;max-width:94vw;box-shadow:0 20px 70px #0b2c2680;font-size:18px;overscroll-behavior:contain}
+.island-entry{width:450px}
+.island-entry::backdrop,.staff-panel::backdrop{background:#0c322ab8;backdrop-filter:blur(5px)}
+.island-heading,.staff-panel header,.staff-tools,.staff-metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.island-heading{justify-content:center;color:#a55a10;font-weight:800}
+.island-heading img{height:100px}
+.island-heading h2,.staff-panel h2{margin:0;color:#175939;font-size:clamp(23px,4vw,34px)}
+.island-entry label{display:block;margin:10px 0;font-weight:bold}
+.island-entry input,.island-entry select,.staff-tools select{display:block;margin-top:4px;width:100%;border:2px solid #d4ac71;background:white;border-radius:13px;color:#342512;padding:11px;font:inherit}
+.island-entry p,.staff-panel p{font-size:16px;line-height:1.5}
+.island-entry strong{color:#a62815}
+.island-entry button{display:block;width:100%;margin:12px 0 0;font-size:19px;padding:11px}
+.leave-entry{color:#5b4225;background:transparent;border:0;text-decoration:underline}
+.staff-panel{width:1080px}
+.staff-panel header{justify-content:space-between}
+.staff-tools select{width:auto}
+.staff-metrics,.staff-tools{margin:16px 0}
+.staff-metrics b{flex:auto;padding:14px;border-radius:14px;background:#165d45;color:white;text-align:center}
+.staff-panel details{background:#fffcf4;padding:12px;border-radius:12px;margin:8px 0;line-height:1.6}
+.staff-panel summary{cursor:pointer;color:#195334;font-weight:700}
+.staff-table{overflow:auto;max-height:42vh}
+.staff-table table{min-width:740px}
+.staff-table td:nth-child(6){max-width:180px;overflow-wrap:anywhere}
+@media(max-height:650px){.island-heading img{height:60px}.island-entry{padding:12px 20px}.island-entry button{margin-top:6px}}
 </style></head>
 <body><div id="app"></div><script>const QUESTIONS = [{"id":1,"level":"中等","section":0,"type":"single","prompt":"學校把每年用電量畫成折線圖。四年的用電量依序是 8 萬、9 萬、8 萬、10 萬度。哪一句最能說明這四年的變化？","options":["用電量先降後升，第一年最低","用電量有增有減，最後一年最高","用電量有增有減，第二年最高","用電量逐年增加，最後一年最高"],"answer":1,"explain":"第二年到第三年少了 1 萬度，第四年又增加 2 萬度，所以不能說逐年增加。"},{"id":2,"level":"中等","section":0,"type":"single","prompt":"上週和這週的上課天數、氣溫都差不多，學校這週卻多用了不少電。哪項改變最可能是原因？","options":["游泳池暫停使用一週進行維修","音樂教室的電鋼琴全部送修了","新設的電腦教室開始整天上課","學校的冷氣機提早一小時關機"],"answer":2,"explain":"電腦教室開始上課，電腦等設備會用到電。其他三項改變都可能減少設備運轉的時間。"},{"id":3,"level":"中等","section":2,"type":"single","prompt":"某市預計未來十年用電需求會增加。小晴說：「市府除了鼓勵節約用電，也要找新的電力來源。」哪個建議最符合後半句話？","options":["調查各區住戶的用電習慣","在各家門口裝上新的電表","在社區舉辦家庭節電比賽","利用溫泉區的地下熱能發電"],"answer":3,"explain":"利用地熱發電能增加電力來源。換電表和調查習慣可以了解用電，比賽則鼓勵節電。"},{"id":4,"level":"中等","section":1,"type":"single","prompt":"小宇參觀一座電廠，看見運煤船靠岸，輸送帶把煤送進廠房。這座電廠最可能怎麼發電？","options":["燃燒煤炭加熱水，利用蒸氣發電","利用高處流下的水，推動機器發電","利用陽光照射面板，把光轉成電","利用海風推動葉片，帶動機器發電"],"answer":0,"explain":"運煤船和輸送帶是辨認燃煤電廠的線索。煤燃燒產生的熱能把水加熱成蒸氣。"},{"id":5,"level":"中等","section":1,"type":"single","prompt":"一座火力發電廠平常靠船運進天然氣。港口因大浪暫時關閉，居民想知道電廠還能照常運轉幾天。最需要哪兩項資料？","options":["船從哪一國出發、每趟運費是多少","電廠建了多少年、每天有幾人上班","剩下多少天然氣、每天大約用多少","港口有幾個碼頭、每艘船有多長"],"answer":2,"explain":"知道現有存量和每天用量，就能估算剩下的燃料可用幾天。這也是仰賴進口燃料可能面對的問題。"},{"id":6,"level":"中等","section":1,"type":"single","prompt":"核能電廠因為要安排定期檢查，將暫停一部機組。電力公司事先聯絡其他電廠，主要是為了什麼？","options":["讓各座電廠每天發出一樣多的電","安排其他機組補上缺少的電力","讓各座電廠使用相同種類的燃料","請其他機組同一天停下來檢查"],"answer":1,"explain":"機組暫停時，原本由它供應的電力會減少。事先安排其他機組支援，有助於維持供電。"},{"id":7,"level":"中等","section":3,"type":"single","prompt":"科學社用四塊相同的太陽能板做觀察，面板的方向和角度相同。天氣晴朗時，哪塊板最有機會接收到最多陽光？","options":["整天很少有東西遮住的面板","中午被旁邊大樓擋住的面板","整個下午都在圍牆下的面板","整個上午都在樹蔭下的面板"],"answer":0,"explain":"其他條件相近時，面板受遮擋的時間越短，通常能接收到越多陽光。"},{"id":8,"level":"中等","section":3,"type":"single","prompt":"社區一批太陽能板即將淘汰。居民想讓其中還能用的材料有機會再利用。哪項工作最直接？","options":["把面板使用年數抄在新面板上","請廠商估算新面板能發多少電","把整批面板疊好放進社區倉庫","請回收業者拆解並分類各種材料"],"answer":3,"explain":"拆解和分類能分出玻璃、金屬等材料，方便後續再利用。只存放舊面板還沒有做到回收利用。"},{"id":9,"level":"中等","section":4,"type":"single","prompt":"小安想知道海邊是否適合長期靠風力發電。下列哪份資料最有幫助？","options":["暑假期間每天的遊客人數紀錄","颱風當天測得的最高風速紀錄","當地一整年各時段的風速紀錄","海邊一整年各月份的日照紀錄"],"answer":2,"explain":"評估風力要看平日和不同季節的風況，颱風當天的最大風速不能代表全年。"},{"id":10,"level":"中等","section":4,"type":"single","prompt":"社區的風力發電機有時轉得快，有時整天不動。小安想知道是不是因為風太弱。哪項紀錄最適合拿來和葉片轉動時間對照？","options":["風機旁每小時測得的風速","社區每天進出的車輛數量","社區每天使用熱水的總量","風機旁每小時測得的氣溫"],"answer":0,"explain":"風速和葉片能否轉動有直接關係。把同一時段的紀錄放在一起，比較容易看出兩者的關聯。"},{"id":11,"level":"中等","section":2,"type":"single","prompt":"小雲把能源分成兩組。她想把「人類使用後，自然界能在短時間內持續補充」的能源放在同一組。哪一組符合？","options":["煤炭和天然氣","陽光和風力","陽光和石油","煤炭和風力"],"answer":1,"explain":"陽光和風力能持續從自然界取得。煤炭、石油和天然氣的形成需要很長的時間。"},{"id":12,"level":"中等","section":0,"type":"single","prompt":"小宇說：「我家用的是電，和煤炭有什麼關係？」如果他家的電有一部分來自燃煤電廠，哪句解釋最合適？","options":["電廠把煤的能量轉成電，再用電線送到家","煤只用來製造電線，和電力來源沒有關係","電廠把煤磨成細粉，再用電線送到各家","家裡沒有燃燒煤炭，電力就和煤炭無關"],"answer":0,"explain":"家裡使用的是電，發電時卻可能用到煤。要了解用電和能源的關係，可以往回追查電從哪裡來。"},{"id":13,"level":"中等","section":4,"type":"single","prompt":"臺灣部分地區具有豐富的地熱資源。某研究團隊調查了四個地區的自然環境，希望找出適合進一步探勘地熱發電的地點。","options":["甲地，日照充足能提高地表溫度","乙地，地下熱水反映地底熱能充足","丙地，豐富地下水能持續提供水源","丁地，高低落差能增加水流的力量"],"answer":1,"explain":"地熱發電主要利用地球內部的熱能，透過地下的高溫熱水或蒸氣來發電。臺灣位於板塊交界地帶，部分地區具有發展地熱發電的潛力，例如宜蘭清水地熱地區。地表氣溫高、地下水豐富，都不一定代表地下具有足夠的熱能。實際興建地熱電廠前，還需要調查地下溫度、水量及地質條件。","table":[["地區","自然環境調查結果"],["甲地","全年日照充足，夏季氣溫經常超過35℃"],["乙地","地下有高溫熱水，附近有多處溫泉"],["丙地","全年降雨豐富，地下水的水量充足"],["丁地","山區地勢陡峭，河川上下游落差大"]],"ask":"根據調查結果，研究團隊最適合優先到哪個地區探勘地熱資源？"},{"id":14,"level":"中等","section":0,"type":"single","prompt":"臺灣使用的能源有九成以上仰賴進口。當國際局勢緊張，部分運送能源的船隻無法準時抵達時，政府平時採取哪一項措施，最有助於降低能源供應中斷的風險？","options":["集中向價格最低的國家購買能源","分散能源進口來源並適度儲備燃料","增加港口附近火力發電廠的數量","優先採購發電效率較高的機組"],"answer":1,"explain":"臺灣天然資源有限，許多能源需要從國外進口。若過度依賴單一供應國家或運輸路線，一旦發生戰爭、天災或運輸中斷，就可能影響能源供應。分散進口來源、儲備燃料及發展本土再生能源，都能提升能源安全。"},{"id":15,"level":"中等","section":2,"type":"single","prompt":"某市去年的太陽能發電量為20萬度，今年提高到30萬度。小安認為：「太陽能多發了10萬度，燃煤發電量就會減少10萬度。」他的說法忽略了哪一種可能？","options":["今年全市的用電需求也可能增加","今年太陽能板的購買價格可能下降","今年燃煤電廠的員工人數可能減少","今年太陽能設備的維修費用可能增加"],"answer":0,"explain":"當人口增加、工廠擴建或電器使用增加時，整體用電需求也可能提高。例如太陽能多發了10萬度電，但全市剛好也多用了10萬度電，原本的燃煤發電量就可能維持不變。"},{"id":16,"level":"中等","section":0,"type":"single","prompt":"某市去年的用電量為98萬度，今年為100萬度。甲報紙以「用電量大幅成長」為標題，乙報紙則寫「用電量小幅增加」。小晴應該如何判斷哪個標題較為合適？","options":["比較兩家報紙採訪能源專家的次數","查看兩家報紙刊登新聞的先後順序","比較實際增加的度數與原本用電量","參考兩篇新聞獲得讀者支持的程度"],"answer":2,"explain":"今年的用電量比去年增加2萬度，相較於原本的98萬度，增加的幅度並不大。閱讀新聞時，除了注意增加或減少的數字，也要了解原本的數量，才能判斷變化程度，避免受到誇張標題的影響。"},{"id":17,"level":"高等","section":0,"type":"single","prompt":"颱風過後，某村的發電機組正常，通往村裡的唯一一條電線卻斷了。村民納悶：「明明有發電，為什麼我們還是沒電？」哪個回答最能說明原因？","options":["村子裡的住戶不夠多，電才無法送到","發電和送電缺一不可，線路還沒接通","住戶沒有先打開電器，電就不能進村","原來的機組仍在發電，代表燃料不足"],"answer":1,"explain":"電廠能發電，還需要完整的線路才能把電送到家。線路中斷時，增加發電量無法接通電線。"},{"id":18,"level":"中等","section":2,"type":"single","prompt":"甲市和乙市每天的用電量相同，兩市的電力來源如下：","options":["甲市能源種類較集中，受到影響較小","乙市使用的天然氣較少，反而較容易缺電","兩市原本用電量相同，受到的影響也相同","甲市較依賴天然氣，受到的影響較大"],"answer":3,"explain":"甲市每十度電中有八度來自天然氣，乙市只有三度來自天然氣，因此天然氣供應減少時，甲市受到的影響較大。發展多元能源可以分散供應中斷的風險。","table":[["城市","天然氣","其他能源"],["甲市","八成","兩成"],["乙市","三成","七成"]],"ask":"如果兩市的天然氣供應都減少一半，其他能源的供電量維持不變，哪一項推論較合理？"},{"id":19,"level":"高等","section":3,"type":"single","prompt":"小晴想比較晴天和陰天的太陽能發電量。她記下晴天上午十點到下午兩點的發電量，陰天卻只記錄了上午十點到十一點。哪種調整最能幫助比較？","options":["讓陰天的面板數量增加，晴天仍用原來數量","用同一套設備，晴天和陰天各多記錄一小時","用同一套設備，在兩種天氣記錄相同時段","把晴天資料改記成度數，陰天資料改記成錢"],"answer":2,"explain":"兩次觀察的時間長短不同，太陽的位置也會變。用同一設備比較相同時段，才比較能看出天氣的影響。"},{"id":20,"level":"高等","section":2,"type":"single","prompt":"社區有兩份紀錄。電表顯示這個月住戶共用電 8 萬度，電廠則記錄全廠發電30 萬度。小晴說：「剩下的 22 萬度都浪費了。」哪項發現最能推翻她的說法？","options":["這座電廠也供電給其他城鎮的住戶","社區今年比去年增加好幾棟住宅","這座電廠每個月都會記錄發電量","社區電表的讀數由專人定期抄寫"],"answer":0,"explain":"電廠供電的範圍比社區大。把全廠發電量減去一個社區的用電量，不能當成浪費的電量。"},{"id":21,"level":"高等","section":4,"type":"single","prompt":"畢業旅行時，小宇連續三天看到山上的風機停轉，就說：「這裡一年大部分時間都沒風。」哪一項資料最能指出他的觀察有什麼限制？","options":["這座山三年前才開放遊客搭接駁車","這三天上山看風景的遊客比往年多","這座山今年比去年多了兩條登山步道","這三天正好是整座風場的年度檢修日"],"answer":3,"explain":"檢修時即使有風也可能停機。還要看全年的風速紀錄，才能了解平常的風況。"},{"id":22,"level":"高等","section":2,"type":"single","prompt":"校內辯論時，有人說：「太陽能板不用買陽光，所以發電完全不用花錢。」哪份資料最能幫助大家檢查這個說法？","options":["不同月份每天日出和日落的時間紀錄","設備附近一年當中晴天和陰天的天數","面板從購買、安裝到維修的支出明細","學校各班學生支持太陽能發電的比例"],"answer":2,"explain":"陽光本身免費，設備和維護卻仍有成本。把兩件事分開，就能看出原來的說法漏了哪些費用。"},{"id":23,"level":"中等","section":0,"type":"single","prompt":"小晴家上個月的電費是1,800元，這個月降為1,500元。爸爸認為這表示全家成功節電。要確認這個想法，最應該先比較哪項資料？","options":["兩個月家中各種電器的購買價格","兩個月實際用電度數和計費天數","兩個月家庭成員在家的活動種類","兩個月鄰居收到的平均電費金額"],"answer":1,"explain":"電費減少300元，可能是用電量降低，也可能與電價或計費天數不同有關。想知道家庭是否真的節省電力，可以先查看電費單上的用電度數，再比較使用期間是否相近。"},{"id":24,"level":"困難","section":1,"type":"single","prompt":"小晴參觀能源科技展時，得知某種潮汐發電設備可以利用漲潮和退潮形成的水位落差來發電。研究人員提供了四個海灣的觀測資料。","options":["甲海灣，因為漲潮時的水位最高","乙海灣，因為退潮後仍有一定水深","丙海灣，因為漲退潮的水位差最大","丁海灣，因為退潮時的水位最低"],"answer":2,"explain":"漲潮和退潮之間的水位差稱為「潮差」。利用潮差發電的設備，可以在海水流動時帶動發電機。丙海灣的潮差最大，因此在其他條件相同時，較具有發展這種潮汐發電的潛力。潮汐具有規律性，可以事先預測，不過設置發電設備時，仍須考量海洋生態及施工成本。","table":[["海灣","漲潮時水位","退潮時水位"],["甲海灣","8公尺","6公尺"],["乙海灣","6公尺","3公尺"],["丙海灣","7公尺","2公尺"],["丁海灣","5公尺","1公尺"]],"ask":"假設其他條件都相同，只考慮漲退潮的水位落差，哪個海灣最具有發展這種發電方式的潛力？","solutionTable":[["海灣","水位落差"],["甲海灣","2公尺"],["乙海灣","3公尺"],["丙海灣","5公尺"],["丁海灣","4公尺"]]},{"id":25,"level":"高等","section":0,"type":"single","prompt":"學校要調查六年級學生是否願意參加節電活動。問卷只發給主動報名環保社的學生。怎麼調整最能了解全年級的想法？","options":["將環保社學生的意見依照座號排列","請環保社的學生隔一週再回答一次","從六年級每一班隨機抽一些學生回答","把問卷的每一個問題都改成選擇題"],"answer":2,"explain":"主動參加環保社的學生可能本來就關心節電。從各班抽人，能讓不同想法的學生都有機會被問到。"},{"id":26,"level":"中等","section":0,"type":"multi","prompt":"六年一班記錄了一週的教室用電量。","options":["星期五冷氣比平常多開了兩小時","星期五有兩節課到操場進行體育活動，教室電器已關閉","星期五放學後有社團繼續使用教室","星期五上午有一小時因停電而停課","星期五新增兩臺運轉中的空氣清淨機"],"answer":[0,2,4],"explain":"電器使用的數量和時間都會影響用電量。冷氣使用時間延長、放學後繼續使用教室，以及增加電器設備，都可能讓用電量提高。透過每日用電紀錄，可以找出異常情形，再進一步調查原因。","table":[["星期一","星期二","星期三","星期四","星期五"],["32度","34度","30度","31度","45度"]],"ask":"同學發現星期五的用電量特別高。哪些發現可能解釋這個現象？"},{"id":27,"level":"中等","section":3,"type":"multi","prompt":"六年級要做一張「減少冷氣浪費」的提醒卡。哪些習慣適合寫上去？","options":["全班到操場上課前，先把冷氣關掉","天氣涼爽的早晨，先開冷氣再開窗戶","西曬很強時，拉好窗簾減少陽光直射","離開教室前，先把設定溫度調得更低","冷氣使用中，隨手關好對外的門窗"],"answer":[0,2,4],"explain":"關好門窗、減少西曬可以減輕冷氣的負擔。全班離開時關機，也能避免空教室持續耗電。"},{"id":28,"level":"中等","section":2,"type":"multi","prompt":"社區想用兩種顏色在地圖上標出「發電的地方」和「把電送到各地的設備」。哪些項目應歸在把電送到各地的設備？","options":["利用水流轉動機器的水力電廠","從街道路口通往各戶的配電線","跨過山谷連接城鎮的高壓電線","利用地底熱能帶動機器的發電廠","把照到面板的陽光轉成電的設備"],"answer":[1,2],"explain":"高壓電線和配電線負責傳送電力。其餘設備則把不同來源的能量轉換成電。"},{"id":29,"level":"中等","section":1,"type":"multi","prompt":"煤炭和天然氣都可以用來火力發電。它們有哪些共同點？","options":["發電過程中都需要補充燃料","發電量都會隨著日落而下降","燃燒時都會排放二氧化碳","用掉後都很難在短期內補回","使用後都會留下大量的煤灰"],"answer":[0,2,3],"explain":"兩者都是化石燃料，形成時間很長。燃燒天然氣也會排碳，但不會像燃煤一樣留下煤灰。"},{"id":30,"level":"中等","section":1,"type":"multi","prompt":"小雲把「核能、燃煤、太陽能、風力」分組。如果以發電用的能源能不能在短時間內自然補充來分類，哪些分法正確？","options":["把燃煤和太陽能分在再生能源這組","把太陽能和風力分在再生能源這組","把核能和風力分在再生能源這組","把核能和燃煤分在非再生能源這組","把風力和燃煤分在非再生能源這組"],"answer":[1,3],"explain":"常用的核燃料和煤都來自有限的資源。風和陽光能持續從自然界取得，屬於再生能源。"},{"id":31,"level":"中等","section":3,"type":"multi","prompt":"同樣數量的太陽能板，今天比昨天少發了許多電。哪些情況可能是原因？","options":["今天白天有厚厚的雲層遮住陽光","今天校內有兩間教室暫停使用電燈","今天學校把多出的電送到校外使用","今天有一部分面板被施工棚架遮住","今天校內的冷氣比昨天多開兩小時"],"answer":[0,3],"explain":"雲層和棚架會減少照到面板的陽光。校內電器用了多少電、電送到哪裡，都不能直接說明面板為何少發電。"},{"id":32,"level":"中等","section":3,"type":"multi","prompt":"社區裡有人用太陽能熱水器，有人用太陽能板發電。哪些說法能正確介紹這兩種設備？","options":["太陽能熱水器可以利用陽光把水加熱","太陽能發電板能把接收到的光轉換成電","兩種設備都能利用來自太陽的能量","兩種設備都要靠風把葉片吹動才能運轉","兩種設備都要先把水煮開才能開始發電"],"answer":[0,1,2],"explain":"太陽能的用途不只一種。熱水器利用太陽的熱，太陽能發電板則把光轉換成電。"},{"id":33,"level":"中等","section":4,"type":"multi","prompt":"一部風機可以拆成好幾段運到山上組裝，但葉片長，運送時很難轉彎。要評估大貨車能不能順利通過山路，哪些資料最有用？","options":["當地居民去年使用過幾種不同的能源","貨車司機過去一年總共載過幾次貨物","風機運轉時一年能為幾戶人家供電","沿途最急的彎道可供車輛轉彎的空間","裝上葉片後整輛貨車的長度和寬度"],"answer":[3,4],"explain":"要看貨車載著葉片時需要多大的空間，再和實際道路的彎道、寬度比對。"},{"id":34,"level":"中等","section":0,"type":"multi","prompt":"強風吹倒了幾根電線桿，附近三條街停電，其他地方仍有電。哪些做法能幫助電力公司找出需要修理的路段？","options":["對照這三條街所共用的電線路線圖","把收到停電通報的地址標在地圖上","比較附近商店去年每個月的營業額","查看現場電線桿和線路的受損紀錄","統計全國各種能源一整年的發電量"],"answer":[0,1,3],"explain":"把停電位置、共用線路和受損位置放在一起看，較容易找到故障路段。"},{"id":35,"level":"中等","section":4,"type":"multi","prompt":"小晴想比較同一地點的風力和太陽能發電。哪些特性是這兩種發電方式都有的？","options":["設置時都需要在海底打下地基","發電量都可能隨天氣改變","設置前都要考慮周圍的環境","發電時都不必靠燃燒煤炭","入夜後都要等到天亮才能再發電"],"answer":[1,2,3],"explain":"兩者都利用自然界的能源，也都會受天氣和地點影響。夜裡有合適的風，風機仍能發電。"},{"id":36,"level":"中等","section":0,"type":"multi","prompt":"班上要做家庭用電日記，想知道家裡哪些活動需要用電。哪些活動即使不用插座，仍會用到電能？","options":["用充好電的平板電腦閱讀電子書","用手轉動削鉛筆機把鉛筆削尖","用打氣筒替自行車的輪胎打氣","用裝有乾電池的收音機收聽廣播","騎著裝有電池的電動自行車上坡"],"answer":[0,3,4],"explain":"電池可以提供電能，設備不一定要插著插頭才能用電。手動削鉛筆和手動打氣則靠人力。"},{"id":37,"level":"中等","section":4,"type":"multi","prompt":"班上要訪問支持和反對興建電廠的居民。哪些問法沒有暗示對方應該支持或反對？","options":["你覺得蓋電廠會為生活帶來哪些改變？","為了留住美麗的家園，你也會反對吧？","你認為這個計畫有哪些好處和困難？","為了讓大家有電可用，你也會支持吧？","你希望選地點時優先考慮哪些事情？"],"answer":[0,2,4],"explain":"詢問改變、考量和利弊，能聽到不同意見。用「你也會……吧」容易讓人覺得應該照著回答。"},{"id":38,"level":"困難","section":2,"type":"multi","prompt":"某市原有100輛柴油公車，今年將其中40輛換成電動公車，其餘繼續使用柴油。公車行駛路線及每天行駛的距離大致相同。","options":["公車行駛時使用的柴油量可能減少","公車業者需要安排車輛充電的設備","電動公車使用的電力都來自再生能源","公車行駛時直接排出的廢氣有機會減少","公車使用的能源總量會減少四成"],"answer":[0,1,3],"explain":"電動公車使用電池儲存的電力行駛，可以減少車輛行駛時直接排放的廢氣，也需要設置充電設備。不過，電力可能來自火力、水力、太陽能等不同來源。即使四成公車改用電力，也無法直接推論整體能源消耗就減少四成。","table":[["公車種類","去年","今年"],["柴油公車","100輛","60輛"],["電動公車","0輛","40輛"]],"ask":"根據這項改變，哪些說法合理？"},{"id":39,"level":"中等","section":0,"type":"multi","prompt":"學校公布了三個月份的用電紀錄。","options":["六月是三個月中全校用電最多的月份","五月的冷氣用電量比四月多100度","六月每一間教室的用電量都比五月高","六月全校增加的用電全部來自冷氣","這三個月的冷氣用電量逐月增加"],"answer":[0,1,4],"explain":"從表格可以看出，全校用電量和冷氣用電量都有增加。五月到六月，全校多用了300度電，其中冷氣多用了200度，表示還有其他設備的用電量增加。另外，全校的統計資料無法直接告訴我們每一間教室的情況。","table":[["月份","全校用電量","其中冷氣用電量"],["4月","800度","200度"],["5月","900度","300度"],["6月","1200度","500度"]],"ask":"根據表格，哪些說法正確？"},{"id":40,"level":"中等","section":1,"type":"multi","prompt":"颱風造成港口關閉，原本運送煤炭的船隻預計延後5天抵達。某座燃煤電廠目前還有8天份的存煤。假設每天使用的煤炭數量相同，哪些判斷合理？","options":["現有存煤足以支應這5天的發電需求","港口關閉後，電廠隔天就必須停止發電","經過5天後，原有存煤還能使用3天","如果船隻再次延誤，仍需評估存煤是否足夠","船隻抵達港口時，原有存煤也會剛好用完"],"answer":[0,2,3],"explain":"電廠原有8天份的煤炭，使用5天後，仍有3天份的存量。儲備燃料可以在颱風、運輸中斷或其他突發情況發生時，暫時維持能源供應。不過，如果運輸持續受到影響，仍要提早安排其他供電方式。"},{"id":41,"level":"高等","section":4,"type":"multi","prompt":"兩座風場各有 5 部相同的風機。甲場今年發電 90 萬度，乙場發電 75 萬度。有人認為甲場的風一定比較適合。還要查哪些資料，才能判斷差距是否和風況有關？","options":["兩座風場開幕當天各有多少遊客","兩地居民平均每月繳多少電費","兩座風場各有多少時間停機維修","兩地全年各時段測得的風速","兩座風場附近有多少家商店營業"],"answer":[2,3],"explain":"風速和停機時間都可能影響發電量。即使機型和數量相同，維修較久也可能讓發電量變少。"},{"id":42,"level":"困難","section":2,"type":"multi","prompt":"某社區的太陽能發電設備已使用25年。經過專業人員檢查，100片太陽能板的狀況如下：","options":["保留功能正常的面板，定期檢查效能","將可維修的面板直接更換成新款設備","評估受損面板的維修成本及使用效益","將報廢面板交給專業回收業者處理","將報廢面板存放倉庫，作為最終處理"],"answer":[0,2,3],"explain":"太陽能板使用多年後，發電效率可能逐漸下降，但並非所有面板都需要同時淘汰。經過專業檢查後，功能正常的面板可以繼續使用，部分受損的面板也可以評估是否值得維修。無法繼續使用的太陽能板，仍含有玻璃、鋁框及其他可回收材料，透過專業拆解及回收處理，可以減少資源浪費及環境負擔。發展再生能源時，從設備製造、使用、維修到最後的回收處理，都需要考慮對環境的影響。","table":[["檢查結果","數量"],["功能正常，可繼續使用","50片"],["零件損壞，維修後可使用","30片"],["嚴重損壞，已無法使用","20片"]],"ask":"社區希望兼顧發電需求、資源利用及環境保護。下列哪些處理方式較為適當？"},{"id":43,"level":"高等","section":0,"type":"multi","prompt":"全校今年五月比去年五月少用一成的電。學生會認為這全是節電比賽的成果。哪些發現能指出用電變少的其他可能原因？","options":["今年五月每度電的收費比去年低","今年五月有一棟教學樓暫停使用","今年五月比較涼，冷氣開得較少","今年五月上課的天數比去年少","今年五月的電費單比去年晚收到"],"answer":[1,2,3],"explain":"上課天數、氣溫和使用空間都可能影響用電度數。電價和收到帳單的日期本身不會讓電表少記度數。"},{"id":44,"level":"困難","section":2,"type":"multi","prompt":"某社區去年和今年的總用電量都是100萬度，但電力來源發生了改變。","options":["社區使用的天然氣發電量有所減少","社區購買天然氣的費用比去年減少","社區使用的再生能源電力有所增加","社區今年使用的能源種類比去年多","社區今年仍以天然氣作為主要電力來源"],"answer":[0,2,4],"explain":"天然氣供電量從80萬度減少到60萬度，太陽能和風力供電量則分別增加，但天然氣仍是最大的電力來源。兩年都使用三種能源，因此能源種類並沒有增加。此外，天然氣價格會受到國際市場影響，無法只靠供電量就確定購買費用是否降低。","table":[["電力來源","去年","今年"],["天然氣","80萬度","60萬度"],["太陽能","10萬度","20萬度"],["風力","10萬度","20萬度"]],"ask":"根據表格，哪些說法可以確定？"},{"id":45,"level":"高等","section":3,"type":"multi","prompt":"社區想知道節電課程有沒有改變習慣。課程結束後，參加的 80 人中有 70人說「願意試試看」。哪些後續調查能了解大家是否真的改變了行動？","options":["統計主辦單位一共印了多少本家庭節電手冊","比較同一批家庭上課前後記下的電器使用時間","調查上課當天有多少人認為講師的說明清楚","請大家再選一次自己最有興趣的節電課程","一個月後查訪大家有沒有照著節電計畫做"],"answer":[1,4],"explain":"願意嘗試不等於已經實行。追蹤實際做法和前後的使用習慣，能了解行動是否有改變。"},{"id":46,"level":"高等","section":2,"type":"multi","prompt":"同一條河上的水力電廠，去年雨季發電較多，今年雨季卻發電較少。有人說一定是今年雨下得少。要判斷原因，還值得查哪些資料？","options":["下游紀念品店今年售出的明信片張數","今年雨季有多少天因為維修而停機","今年河水有多少改供民生和灌溉使用","附近的住戶去年購買家電的品牌排名","兩年雨季實際流過發電機組的水量"],"answer":[1,2,4],"explain":"能用來發電的水量也受其他用水需求影響，機組維修更會減少發電時間。只知道發電量還不能確定雨量。"},{"id":47,"level":"中等","section":0,"type":"multi","prompt":"甲、乙兩所學校公布了五月的用電紀錄。","options":["考慮兩所學校學生人數的差異","調查兩所學校教室及設備的使用情形","將兩所學校的用電量相加後比較","了解兩所學校所在地區的氣溫差異","改用兩所學校繳交的電費總額比較"],"answer":[0,1,3],"explain":"甲校的學生人數和教室數量都是乙校的兩倍，需要使用的照明、電扇和冷氣也可能比較多。因此，評估學校是否浪費電時，除了總用電量，還要考慮學校規模、設備使用情形及氣候條件。","table":[["學校","學生人數","教室數量","全校用電量"],["甲校","600人","24間","6000度"],["乙校","300人","12間","3500度"]],"ask":"小宇看到甲校用電較多，就認為甲校比較浪費電。哪些做法能幫助他更公平地比較？"},{"id":48,"level":"困難","section":4,"type":"multi","prompt":"六年級學生參觀垃圾焚化廠，解說員介紹，垃圾燃燒時產生的熱能可以用來發電。當天焚化廠的電力使用紀錄如下：","options":["焚化廠產生的電力有一部分供自己使用","垃圾燃燒產生的熱能可以轉換成電能","增加垃圾產量是改善能源不足的好方法","焚化廠可以將全部發出的電力供給住戶","可回收的物品仍應優先分類回收再利用"],"answer":[0,1,4],"explain":"垃圾焚燒時產生的熱能可以加熱水、產生蒸氣，進一步帶動發電設備。焚化廠本身也需要使用電力，因此只有部分電力能供應外部。雖然垃圾可以用來發電，但仍應優先減少垃圾、重複使用物品及做好資源回收，才能減少資源浪費及環境負擔。","table":[["項目","電力紀錄"],["總發電量","100萬度"],["焚化廠自己使用","30萬度"],["供應外部使用","70萬度"]],"ask":"根據參觀內容及表格，哪些說法正確？"},{"id":49,"level":"中等","section":0,"type":"multi","prompt":"某座小鎮因颱風而停電，一間醫院啟動備用發電機。工作人員發現，現有燃料在目前的使用情形下，大約可以維持6小時，但電力公司預估需要8小時才能恢復供電。在這段期間，醫院可以採取哪些做法，降低重要設備停止運作的風險？","options":["優先保障急診室及維生設備的電力","將備用電力平均分配給各個使用單位","提早聯絡廠商安排補充發電機燃料","等到備用燃料耗盡後再尋找其他電源","暫停使用部分非必要的電器設備"],"answer":[0,2,4],"explain":"醫院的急診室、維生設備及部分醫療儀器需要穩定供電。當備用電力有限時，應優先維持重要設備的運作，同時降低非必要的用電需求，並提早安排燃料補給。這也是醫院等重要公共設施需要準備緊急供電設備的原因。"},{"id":50,"level":"高等","section":2,"type":"multi","prompt":"能源展上有人說：「能再生的能源，每天發的電應該都一樣多。」哪些觀察能用來說明，能源能持續取得，發電量卻仍會改變？","options":["同一組太陽能板在晴天和陰天發的電不同","同一座水力電廠在河水多和少時發的電不同","同一座風機在風強和風弱的日子發的電不同","同一座燃煤電廠在不同月份買煤的價錢不同","同一戶人家在冬天和夏天開冷氣的時間不同"],"answer":[0,1,2],"explain":"陽光、風和水能持續從自然界取得，強弱或多寡仍會變化。煤價和家庭用電習慣無法說明再生能源發電量。"}];
 const root=document.getElementById('app');
@@ -260,15 +285,15 @@ function introHTML(){
       <button class="adventure" data-act="resume">▶　繼續上次進度</button>
       <button class="adventure amber" data-act="reset">↻　重新開始</button>
       <button class="adventure" data-act="rank">🏆 觀看排行榜</button>
-    </div>`:'<button class="cover-start" data-act="story" aria-label="開始冒險"></button>';
-  return `<main class="cover-screen"><div class="cover-scene"><img src="能源島大冒險.png" alt="社會知識大冒險：能源之旅">${controls}<button class="adventure amber rank-link" data-act="rank">🏆 觀看排行榜</button></div></main>`;
+    </div>`:'<button class="cover-start" data-act="entry" aria-label="開始冒險"></button>';
+  return `<main class="cover-screen"><div class="cover-scene"><img src="能源島大冒險.png" alt="社會知識大冒險：能源之旅">${controls}<button class="staff-link" data-act="staff">教師後台</button><button class="adventure amber rank-link" data-act="rank">🏆 觀看排行榜</button></div></main>`;
 }
 function storyHTML(){return `<main class="screen landing"><div class="landing-card"><div class="eyebrow">故事情境 · 能源島的邀請</div><h1>燈光亮了，問題也來了</h1><p class="lead">醫院需要穩定供電，工廠需要電力製造產品，家家戶戶也離不開電。島上的發電廠、太陽能板與風機各有本領，也各有必須考慮的影響。</p><p class="lead">請帶著好奇心出發。每答對一題，就能擲骰前進；遇到事件時，想想背後的原因，讓能源島一步步走向永續未來。</p><div class="actions"><button class="primary" data-act="tutorial">了解玩法</button></div></div></main>`}
 function tutorialHTML(){
   return `<main class="guide"><section class="journal">
     <header><span>能源島　✦　冒險手冊</span><h1>50 題，挑戰第 60 格！</h1></header>
     <div class="guide-grid">
-      <article><img src="characters_v2/小晴.png" alt=""><h2>選好夥伴，開始答題</h2>單選挑一個，複選要全部選對。每題只有一次機會，每局可以求救一次。</article>
+      <article><img src="characters_v2/小晴.png" alt=""><h2>選好夥伴，開始答題</h2>單選挑一個，複選要全部選對。每局可以求救一次。</article>
       <article><img src="card_art/item-2.png" alt=""><h2>答對，擲骰前進</h2>先讀解析，等 3 秒再擲骰。遇到難題時，讀一讀提示，再想想看。</article>
       <article><img src="寶箱插畫_v2.png" alt=""><h2>停在特殊格，翻卡！</h2>走回同一格也能再抽。背包可放 4 件道具，防護盾會自動擋下一次倒退。</article>
       <article><img src="證書底圖_v2.png" alt=""><h2>抵達終點，領證書</h2>第 50 題答對還能擲骰。最後移動和事件結束後，未到第 60 格就挑戰失敗。</article>
@@ -308,8 +333,9 @@ async function rpc(method,body={}){
  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
  try{
   const res=await fetch(cloud.url+'/rest/v1/rpc/energy_'+method,{method:'POST',headers:{apikey:cloud.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal,cache:'no-store'});
-  if(res.status===404 && ['ranked','result'].includes(method))return null;
-  if(['ranked','result'].includes(method)&&res.ok)return res.json();
+  if(res.status===404&&method==='teacher')throw Error('setup');
+  if(res.status===404 && ['ranked','result','record'].includes(method))return null;
+  if(['ranked','result','record','teacher'].includes(method)&&res.ok)return res.json();
   if(!res.ok)throw Error('排行榜暫時無法連線');
   if(method==='top')return fastest(await res.json());
   if(method==='finish')return res.json();
@@ -331,33 +357,133 @@ async function showRank(){
   if(panel.isConnected)root.innerHTML=rankings(rows,"",true);
  }catch{if(panel.isConnected)root.innerHTML=rankings([],'連線失敗，請重新整理。')}
 }
-async function claimCertificate(button){
- if(s.screen!=='finish'||s.heroName||button.disabled)return;
- const form=button.closest('.certificate-entry');
- const room=form.querySelector('#hero-group').value;
- const name=form.querySelector('#hero-name').value.trim().normalize('NFC');
- const nick=name.startsWith('蘇若媜')?'蘇若媜':name.replace(/\s/g,'');
- const message=form.querySelector('#nick-error');
- const guest=name==='訪客身分';
- if(!guest&&(!room||!name)){message.textContent='請重新輸入正確姓名';return}
- const session=s;
- button.disabled=true;
- message.textContent='正在核對名單…';
- try{
-  if(!guest){
-   const duration=Math.round(session.elapsed);
-   let valid=await rpc('result',{room,student:name,points_earned:challengePoints(session),duration});
-   if(valid===null)valid=await rpc('finish',{room,student:name,nick,duration});
-   if(!valid){message.textContent='請重新輸入正確姓名';return}
-  }
-  if(s!==session||s.screen!=='finish'||!form.isConnected)return;
-  s.group=guest?'':room;
-  s.heroName=name;
-  s.nick=guest?'':nick;
-  save();render();
- }catch{message.textContent='暫時無法核對名單，請確認網路後再試。'}
- finally{button.disabled=false}
+function roomOptions(){
+  return Array.from({length:15},(_,i)=>`<option value="${601+i}">${601+i} 班</option>`).join('');
 }
+function openEntry(continuing=false,teacher=false){
+  if(continuing&&s.guest){resume();return}
+  const dialog=document.createElement('dialog');
+  dialog.className='island-entry';
+  dialog.innerHTML=`<form autocomplete="off">
+    <div class="island-heading"><img src="characters_v2/小晴.png" alt=""><div>能源之旅<h2>${teacher?'教師後台':continuing?'繼續上次進度':'冒險者報到'}</h2></div></div>
+    <label>班級<select required name="room">${teacher?'':'<option value="">請選擇班級</option>'}${roomOptions()}</select></label>
+    <label>${teacher?'教師登入碼':'姓名'}<input required name="identity" maxlength="64" autocomplete="off" type="${teacher?'password':'text'}" placeholder="${teacher?'請輸入專用登入碼':'請輸入名單上的姓名'}"></label>
+    <p>${teacher?'選擇要查看的班級。':'通關後，前 20 名會公開顯示班級、姓名、分數與時間。'}</p>
+    <strong role="alert"></strong>
+    <button class="primary" type="submit">${teacher?'查看班級紀錄':continuing?'繼續冒險':'核對並出發'}</button>
+    ${teacher||continuing?'':'<button type="button" class="secondary guest-entry">訪客試玩（不列入排名）</button>'}
+    <button type="button" class="leave-entry">返回</button></form>`;
+  document.body.append(dialog);
+  dialog.onclose=()=>dialog.remove();
+  dialog.querySelector('.leave-entry').onclick=()=>dialog.close();
+  const guest=dialog.querySelector('.guest-entry');
+  if(guest)guest.onclick=()=>{dialog.close();startSession('','訪客身分',true)};
+  const form=dialog.querySelector('form');
+  const error=form.querySelector('[role=alert]');
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const room=form.elements.room.value;
+    const value=form.elements.identity.value.trim().normalize('NFC');
+    const submit=form.querySelector('[type=submit]');
+    if(submit.disabled)return;
+    submit.disabled=true;
+    error.textContent='核對中…';
+    try{
+      if(teacher){
+        const data=await rpc('teacher',{access_code:value,class_id:room});
+        if(!dialog.open)return;
+        if(!data){error.textContent='請確認教師登入碼。';return}
+        dialog.close();
+        showClass(room,data,value);
+        return;
+      }
+      const name=value.replace(/\s/g,'');
+      const valid=await rpc('finish',{room,student:name,nick:'',duration:0});
+      if(!dialog.open)return;
+      const canonical=name==='蘇若媜NatzuLopi'?'蘇若媜':name;
+      if(!valid||continuing&&s.heroName&&(s.group!==room||s.heroName!==canonical)){
+        error.textContent='請重新輸入正確姓名';return;
+      }
+      dialog.close();
+      startSession(room,canonical,false,continuing);
+    }catch(e){error.textContent=e.message==='setup'?'請先完成教師後台設定。':'無法連線，請確認網路後再試。'}
+    finally{submit.disabled=false}
+  };
+  dialog.showModal();
+}
+function startSession(group,heroName,guest,continuing=false){
+  if(!continuing)s=fresh();
+  Object.assign(s,{group,heroName,guest,runId:s.runId||crypto.randomUUID()});
+  if(continuing)resume();
+  else setScreen('story');
+}
+async function sendSession(run){
+  if(!run.runId||run.guest||run.upload==='busy'||run.upload==='done')return;
+  run.upload='busy';
+  const status=document.getElementById('delivery');
+  if(status)status.textContent='正在送出成績…';
+  try{
+    const base={room:run.group,student:run.heroName,points_earned:challengePoints(run),duration:Math.round(run.elapsed)};
+    let ok=await rpc('record',{...base,session_id:run.runId,passed:run.pos>=60,hits:run.correct,total:run.attempts,missed:run.mistakes.map(m=>m.id)});
+    if(ok===null&&run.pos>=60)ok=await rpc('result',base);
+    if(ok===null){run.upload='offline';if(status)status.textContent='';return}
+    if(!ok)throw Error('rejected');
+    run.upload='done';
+    if(status)status.textContent='成績已送出。';
+  }catch{
+    run.upload='retry';
+    if(status)status.innerHTML='成績尚未送出 <button class="secondary" data-act="retry-record">重新送出</button>';
+  }
+}
+function showClass(room,data,code){
+  const panel=document.createElement('dialog');
+  panel.className='staff-panel';
+  panel.innerHTML=`<header><h2>能源之旅 · 教師後台</h2><button class="secondary">登出</button></header>
+    <div class="staff-tools"><select aria-label="班級">${roomOptions()}</select><button class="primary">更新紀錄</button><span role="status"></span></div>
+    <div class="staff-content"></div>`;
+  const select=panel.querySelector('select');
+  select.value=room;
+  const body=panel.querySelector('.staff-content');
+  const refresh=panel.querySelector('.primary');
+  const status=panel.querySelector('[role=status]');
+  function draw({roster=[],runs}){
+    const pupils=new Set(runs.map(r=>r.pupil));
+    const passed=new Set(runs.filter(r=>r.won).map(r=>r.pupil));
+    const missing=(roster||[]).filter(name=>!pupils.has(name));
+    const counts=new Map();
+    for(const run of runs)for(const id of run.mistakes)counts.set(id,(counts.get(id)||0)+1);
+    const rowHTML=runs.map(r=>`<tr><td>${escapeHTML(r.pupil)}</td><td>${r.won?'通關':'未通關'}</td><td>${r.score}</td><td>${r.correct}/${r.answered}</td><td>${formatTime(r.ms)}</td><td>${r.mistakes.join('、')||'—'}</td><td>${new Date(r.submitted).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td></tr>`).join('');
+    body.innerHTML=`<div class="staff-metrics"><b>已交卷　${pupils.size} / ${roster?.length||0} 人</b><b>曾通關　${passed.size} 人</b><b>挑戰　${runs.length} 次</b></div>
+      <details><summary>尚無紀錄（${missing.length} 人）</summary>${missing.map(escapeHTML).join('、')}</details>
+      <h3>挑戰紀錄</h3><div class="staff-table"><table class="energy-data"><thead><tr><th>姓名</th><th>結果</th><th>分數</th><th>答對／作答</th><th>用時</th><th>錯題題號</th><th>交卷時間</th></tr></thead><tbody>${rowHTML||'<tr><td colspan="7">本班尚無交卷紀錄</td></tr>'}</tbody></table></div>
+      <h3>常錯題目</h3><p>同一局同一題只計一次，包含後來答對的題目。</p>
+      ${[...counts].sort((a,b)=>b[1]-a[1]).map(([id,count])=>{
+        const q=QUESTIONS.find(item=>item.id===id);
+        return `<details><summary>第 ${id} 題 · ${count} 次　${escapeHTML(q.prompt)}</summary>${dataTable(q.table)}${escapeHTML(q.ask||'')}<p>${escapeHTML(q.explain)}</p></details>`;
+      }).join('')||'尚無錯題'}`;
+  }
+  refresh.onclick=select.onchange=async()=>{
+    select.disabled=refresh.disabled=true;
+    status.textContent='讀取中…';
+    body.replaceChildren();
+    try{
+      draw(await rpc('teacher',{access_code:code,class_id:select.value}));
+      status.textContent='';
+    }catch{status.textContent='讀取失敗，請重試。'}
+    finally{select.disabled=refresh.disabled=false}
+  };
+  panel.querySelector('header button').onclick=()=>panel.close();
+  let timer;
+  function resetTimer(){clearTimeout(timer);timer=setTimeout(()=>panel.close(),600000)}
+  panel.onpointerdown=panel.onkeydown=resetTimer;
+  panel.onclose=()=>{clearTimeout(timer);code='';panel.remove()};
+  window.addEventListener('pagehide',()=>panel.close(),{once:true});
+  document.body.append(panel);
+  draw(data);
+  panel.showModal();
+  resetTimer();
+}
+
 function challengePoints(run){
   return run.attempts?Math.max(0,Math.round(25*run.points/run.attempts)):0;
 }
@@ -388,6 +514,7 @@ function complete(won=true){
   sound(won?'finish':'wrong');
   save();
   render();
+  sendSession(s);
 }
 function dataTable(rows){
   if(!rows)return '';
@@ -485,7 +612,7 @@ function failureHTML(){
   return `<main class="guide"><section class="journal result">
     <img src="${PEOPLE[s.character].file}" alt=""><h1>這次挑戰失敗了</h1>
     <p>50 題已完成，答對 ${s.correct} 題。你走到第 ${s.pos} 格，距離終點還差 ${60-s.pos} 格。</p>
-    ${reviewSummary()}<button class="adventure" data-act="restart">再挑戰一次</button>
+    ${reviewSummary()}<div id="delivery" role="status"></div><button class="adventure" data-act="restart">再挑戰一次</button>
     <button class="adventure amber" data-act="home">回首頁</button></section></main>`;
 }
 function giveItem(id){if(s.inventory.length<4){s.inventory.push(id);save();render();sound('item');return}openModal({image:itemArt(id),title:'背包已滿',body:`獲得「${ITEMS[id].name}」。要替換哪一件道具？`,buttons:[{label:'保留原道具',run:()=>{}},...s.inventory.map((old,i)=>({label:`替換 ${ITEMS[old].name}`,run:()=>{s.inventory[i]=id;sound('item');save();render()}}))]})}
@@ -562,11 +689,14 @@ if(act==='rank'){showRank();return}
 if(act==='back-cover'){render();return}
 if(act==='modal'){let f=modal?.buttons[i]?.run;closeModal();f?.();return}if(act==='reset'){
   openModal({icon:'↻',title:'重新開始旅程？',body:'重新開始會取代上次的進度。',buttons:[
-    {label:'保留進度',run:()=>{}},{label:'重新開始',run:newGame}]});
+    {label:'保留進度',run:()=>{}},{label:'重新開始',run:()=>openEntry()}]});
   return;
 }
 if(act==='next'){confirmCorrection();return}
-if(act==='story'){newGame();return}if(act==='tutorial'){setScreen('tutorial');return}if(act==='choose'){setScreen('choose');return}if(act==='character'){s.character=i;save();sound('select');render();return}if(act==='begin'){s.screen='play';s.startedAt=now();s.elapsed=0;pickQuestion();render();startTimer();return}if(act==='resume'){resume();return}if(act==='sound'){s.sound=!s.sound;if(!s.sound)stopSound();save();render();return}if(act==='option'){let q=current();if(!['answer','incorrect'].includes(s.phase))return;if(q.type==='single')s.selected=[i];else s.selected=s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i];
+if(act==='staff'){openEntry(false,true);return}
+if(act==='entry'||act==='restart'){openEntry();return}
+if(act==='retry-record'){sendSession(s);return}
+if(act==='story'){setScreen('story');return}if(act==='tutorial'){setScreen('tutorial');return}if(act==='choose'){setScreen('choose');return}if(act==='character'){s.character=i;save();sound('select');render();return}if(act==='begin'){s.screen='play';s.startedAt=now();s.elapsed=0;pickQuestion();render();startTimer();return}if(act==='resume'){openEntry(true);return}if(act==='sound'){s.sound=!s.sound;if(!s.sound)stopSound();save();render();return}if(act==='option'){let q=current();if(!['answer','incorrect'].includes(s.phase))return;if(q.type==='single')s.selected=[i];else s.selected=s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i];
   save();
   for(const option of root.querySelectorAll('[data-act="option"]')){
     const selected=s.selected.includes(Number(option.dataset.i));
@@ -574,7 +704,7 @@ if(act==='story'){newGame();return}if(act==='tutorial'){setScreen('tutorial');re
     option.setAttribute('aria-pressed',String(selected));
   }
   return;
-}if(act==='submit'){submit();return}if(act==='help'){hint();return}if(act==='roll'){roll();return}if(act==='resume-turn'){resumeTurn();return}if(act==='use-item'){useItem(i);return}if(act==='match-left'){s.selected=[i];render();return}if(act==='match-right'){if(!s.selected.length)return;s.pairs.push([s.selected[0],i]);s.selected=[];let q=current();if(s.pairs.length===q.left.length){s.attempts++;s.pairs.every(p=>p[0]===p[1])?correct():wrong()}else{save();render()}return}if(act==='order'){let q=current();s.orderPicked.push(i);if(i!==s.orderPicked.length-1){s.attempts++;wrong()}else if(s.orderPicked.length===q.steps.length){s.attempts++;correct()}else{save();render()}return}if(act==='catch-start'){startCatch();return}if(act==='name'){claimCertificate(b);return}if(act==='restart'){newGame();return}if(act==='home'){setScreen('intro');return}});
+}if(act==='submit'){submit();return}if(act==='help'){hint();return}if(act==='roll'){roll();return}if(act==='resume-turn'){resumeTurn();return}if(act==='use-item'){useItem(i);return}if(act==='match-left'){s.selected=[i];render();return}if(act==='match-right'){if(!s.selected.length)return;s.pairs.push([s.selected[0],i]);s.selected=[];let q=current();if(s.pairs.length===q.left.length){s.attempts++;s.pairs.every(p=>p[0]===p[1])?correct():wrong()}else{save();render()}return}if(act==='order'){let q=current();s.orderPicked.push(i);if(i!==s.orderPicked.length-1){s.attempts++;wrong()}else if(s.orderPicked.length===q.steps.length){s.attempts++;correct()}else{save();render()}return}if(act==='catch-start'){startCatch();return}if(act==='home'){setScreen('intro');return}});
 document.addEventListener('visibilitychange',()=>{if(!s)return;if(document.hidden&&s.startedAt){s.elapsed+=now()-s.startedAt;s.startedAt=null;save()}else if(!document.hidden&&s.screen==='play'&&!s.startedAt){s.startedAt=now();save()}});
 // Layout aligned to the teacher's original 1672 × 940 reference artwork.
 // The visible board is the left 1170 px. The path coordinates remain data.
@@ -646,15 +776,9 @@ function finishHTML(){
      <span>能源徽章<b>${s.badges.length} / 5</b></span>
      <span>通關時間<b>${formatTime(s.elapsed)}</b></span>
    </div><div class="certificate-date">完成日期　${date}</div></div>`;
- const entry=`<div class="certificate-entry"><h2>旅程完成，建立你的證書</h2>
-   <label for="hero-group">班級</label><select id="hero-group"><option value="">請選擇班級</option>${Array.from({length:15},(_,i)=>`<option value="${601+i}">${601+i} 班</option>`).join('')}</select>
-   <label for="hero-name">姓名</label><input id="hero-name" maxlength="64" placeholder="請輸入名單上的姓名">
-   <p>完成名單核對後，班級、姓名與時間會顯示於公開排行榜。測試時可在姓名欄輸入「訪客身分」，訪客成績不列入排行榜。</p>
-   <p role="alert" id="nick-error"></p>
-   <button class="primary" data-act="name">建立證書</button></div>`;
- return `<main class="finish-screen"><div class="finish-shell">${s.heroName?certificate:entry}
+ return `<main class="finish-screen"><div class="finish-shell">${certificate}
    <div class="finish-actions">${reviewSummary()}${s.heroName?'<p>📸 請將上方證書截圖繳交</p>':''}
-   ${s.nick?'<p role="status">成績已送出全校排行榜。</p>':''}
+   <div id="delivery" role="status"></div>
    ${storageError?'此瀏覽器無法儲存紀錄。':''}
    <button class="primary" data-act="restart">重新挑戰</button>
    <button class="secondary" data-act="home">回首頁</button></div></div></main>`;
