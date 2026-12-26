@@ -403,9 +403,21 @@ function setScreen(x){if(s.screen==='play'&&x!=='play')stopPlayClock();s.screen=
 function current(){return QUESTIONS.find(q=>q.id===s.qid)}
 function pickQuestion(){
   if(s.pos>=60) return complete();
-  if(s.attempts>=50) return complete(false);
-  if(!s.qid && !s.deck.length) s.deck=shuffle(QUESTIONS.map(q=>q.id));
-  if(!s.deck.length) return complete(false);
+  if(!s.deck.length){
+    const all=QUESTIONS.map(q=>q.id);
+    if(!s.qid){
+      s.deck=shuffle(all);
+    }else{
+      s.reviewRound=true;
+      const missed=new Set(s.mistakes.map(entry=>entry.id));
+      // The next question is popped from the end of the deck.
+      s.deck=[...shuffle(all.filter(id=>!missed.has(id))),...shuffle(all.filter(id=>missed.has(id)))];
+      if(s.deck.length>1&&s.deck.at(-1)===s.qid&&missed.has(s.deck.at(-2))===missed.has(s.qid)){
+        const last=s.deck.pop();
+        s.deck.splice(s.deck.length-1,0,last);
+      }
+    }
+  }
   s.previousEdition=false;
   delete s.drill;
   s.qid=s.deck.pop();
@@ -425,7 +437,6 @@ function resume(){
   s.screen='play';
   startPlayClock();
   if(s.pos>=60) return complete();
-  if(s.phase==='answer' && s.attempts>=50) return complete(false);
   if(s.phase==='legacyRoll'){s.phase='correct';s.previousEdition=true}
   if(s.phase==='correct') s.readAt=now();
   save();
@@ -442,7 +453,7 @@ function introHTML(){
     <div class="return-card">
       <img src="${PEOPLE[s.character].file}" alt="">
       <div><strong>${PEOPLE[s.character].name}的旅程</strong>
-      <p> ${s.qid?'第 '+s.pos+' 格　已作答 '+s.attempts+' / 50 題':'開場故事・第 '+((s.chapter||0)+1)+' 幕'}</p></div>
+      <p> ${s.qid?'第 '+s.pos+' 格　'+(s.reviewRound?'複習挑戰':'已作答 '+s.attempts+' / 50 題'):'開場故事・第 '+((s.chapter||0)+1)+' 幕'}</p></div>
       <button class="adventure" data-act="resume">▶　繼續上次進度</button>
       <button class="adventure amber" data-act="reset">↻　重新開始</button>
       <button class="adventure" data-act="rank">🏆 觀看排行榜</button>
@@ -499,7 +510,7 @@ function tutorialHTML(){
       <article><img src="characters_v2/小晴.png" alt=""><h2>選好夥伴，開始答題</h2>單選挑一個，複選要全部選對。每局可以求救一次。</article>
       <article><img src="card_art/item-2.png" alt=""><h2>答對，擲骰前進</h2>先讀解析，等 3 秒再擲骰。遇到難題時，讀一讀提示，再想想看。</article>
       <article><img src="寶箱插畫_v2.png" alt=""><h2>停在特殊格，翻卡！</h2>走回同一格也能再抽。背包可放 4 件道具，防護盾會自動擋下一次倒退。</article>
-      <article><img src="證書底圖_v2.png" alt=""><h2>抵達終點，領證書</h2>第 50 題答對還能擲骰。最後移動和事件結束後，未到第 60 格就挑戰失敗。</article>
+      <article><img src="證書底圖_v2.png" alt=""><h2>抵達終點，領證書</h2>訂正與補強完成後，接著答下一題。50 題後還沒抵達終點，就優先複習答錯過的題目。</article>
     </div>
     <footer><button class="adventure amber" data-act="story">‹ 返回故事</button><button class="adventure" data-act="choose">選擇冒險夥伴　▶</button></footer>
   </section></main>`;
@@ -827,7 +838,7 @@ function triggerSpecial(){if(s.pos>=60){complete();return}let t=SPECIAL[s.pos];i
 else if(t==='item'){let id=random(Object.keys(ITEMS));p={kind:t,icon:'⚡',title:'道具補給',body:`獲得「${ITEMS[id].name}」：${ITEMS[id].desc}`,reward:{item:id}};sound('item')}
 else{event=t==='crisis'?random(NEG):random([...POS,...NEG]);p={kind:t,icon:event.move<0?'⚠️':'🌤️',title:event.title,body:`${event.body} ${event.item?'獲得防護盾。':`${event.move>0?'前進':'倒退'} ${Math.abs(event.move)} 格。`}`,reward:event};sound(event.move<0?'crisis':'positive')}
 s.pendingEvent=p;save();render();eventModal()}
-function correct(){s.points+=4-s.misses;s.correct++;s.phase='correct';s.readAt=now();let q=current();if(!s.badges.includes(q.section))s.badges.push(q.section);sound('correct');save();render()}
+function correct(){if(!s.reviewRound){s.points+=4-s.misses;s.correct++;}s.phase='correct';s.readAt=now();let q=current();if(!s.badges.includes(q.section))s.badges.push(q.section);sound('correct');save();render()}
 function remix(){
  const old=s.options,keys=[].concat(current().answer);
  const visible=old.filter(i=>!s.removed.includes(i));
@@ -843,8 +854,7 @@ function remix(){
  s.options=next;s.selected=[];
 }
 function wrong(){
-  s.wrong++;
-  s.points-=3;
+  if(!s.reviewRound){s.wrong++;s.points-=3;}
   s.misses=3;
   s.mistakes??=[];
   s.selected=[];
@@ -867,14 +877,14 @@ function submit(){
   if(!q||s.phase!=='answer'||modal)return;
   if(!s.selected.length)return retryPrompt('請先選擇答案。');
   if(matchesAnswer(q)){
-    s.attempts++;
+    if(!s.reviewRound)s.attempts++;
     correct();
     return;
   }
-  if(!s.misses)s.mistakes.push({id:q.id,options:[...s.options],selected:[...s.selected]});
+  if(!s.misses&&!s.mistakes.some(entry=>entry.id===q.id))s.mistakes.push({id:q.id,options:[...s.options],selected:[...s.selected]});
   s.misses++;
   if(s.misses===3){
-    s.attempts++;
+    if(!s.reviewRound)s.attempts++;
     wrong();
     return;
   }
@@ -891,7 +901,7 @@ function confirmCorrection(){
   startDrill(Math.floor(Math.random()*2));
 }
 function hint(){if(s.help<=0||s.phase!=='answer')return;s.help--;let q=current();s.hint=q.type==='catch'?'先判斷每件物品是否符合題目，再移動籃子。':q.type==='match'?'想想每個能源或情境可能造成的影響。':q.type==='order'?'先辨認資訊，再討論下一步。':q.type==='multi'?'不只一個選項符合，逐項檢查。':'試著找出與能源、用電或環境最直接相關的理由。';save();render()}
-function roll(){if(s.phase!=='correct')return;if(now()-s.readAt<3000){openModal({icon:'📖',title:'請仔細閱讀',body:'先看完解析，再擲骰前進。',buttons:[{label:'繼續閱讀',run:()=>{}}]});return}let a=rollDie(),b=s.pendingDice==='lucky'?rollDie():null;let n=b?Math.max(a,b):a;if(s.pendingDice==='double')n*=2;s.pendingDice=null;s.rollValue=n;s.phase='rolling';save();sound('dice-short');openModal({icon:'🎲',title:'擲骰子',body:b?`第一次 ${a} 點，重擲 ${b} 點，選擇較大的 ${n} 點！`:`擲出 ${n} 點！角色準備前進。`,buttons:[{label:'開始移動',run:()=>animateMove()}]})}
+function roll(){if(s.phase!=='correct'||s.drill)return;if(now()-s.readAt<3000){openModal({icon:'📖',title:'請仔細閱讀',body:'先看完解析，再擲骰前進。',buttons:[{label:'繼續閱讀',run:()=>{}}]});return}let a=rollDie(),b=s.pendingDice==='lucky'?rollDie():null;let n=b?Math.max(a,b):a;if(s.pendingDice==='double')n*=2;s.pendingDice=null;s.rollValue=n;s.phase='rolling';save();sound('dice-short');openModal({icon:'🎲',title:'擲骰子',body:b?`第一次 ${a} 點，重擲 ${b} 點，選擇較大的 ${n} 點！`:`擲出 ${n} 點！角色準備前進。`,buttons:[{label:'開始移動',run:()=>animateMove()}]})}
 let moving=false;
 function animateMove(){
   if(moving)return;
@@ -912,6 +922,10 @@ if(act==='modal'){let f=modal?.buttons[i]?.run;closeModal();f?.();return}if(act=
   return;
 }
 if(act==='practice'){markDrill();return}
+if(act==='practice-next'){
+  if(s.screen==='play'&&s.drill&&s.phase==='correct'&&!modal){pickQuestion();render()}
+  return;
+}
 if(act==='next'){if(s.drill)return;confirmCorrection();return}
 if(act==='transfer'){openEntry(false,false,false,true);return}
 if(act==='staff'){openEntry(false,true);return}
@@ -968,9 +982,9 @@ function drillPanel(q){
  return `<section class="panel panel-v2">${statusHTML()}<div class="quiz-title">🌱 換個情境想一想</div>
  <div class="quiz-content"><div class="question-meta">原題 ${q.id}　·　${done?'完成挑戰':d.errors?'一起練習':'新情境挑戰'}　·　單選</div>
  <div class="question question-v2">${prompt}</div>
- ${done?'<div class="rescue"><b>答對了，已解鎖擲骰！</b><p>'+a+'</p>'+why+'</div>':help+answerHTML({type:'single',options:[a,b,c]})}
+ ${done?'<div class="rescue"><b>補強完成，接著挑戰下一題！</b><p>'+a+'</p>'+why+'</div>':help+answerHTML({type:'single',options:[a,b,c]})}
  ${original?'<details class="lookback"><summary>📖 重看原題與詳解</summary>'+mistakeHTML(original)+'</details>':''}</div>
- <div class="dice-zone"><button class="dice-v2" data-act="${done?'roll':'practice'}">${done?'🎲 擲骰子':'確認答案'}</button>
+ <div class="dice-zone"><button class="dice-v2" data-act="${done?'practice-next':'practice'}">${done?'下一題':'確認答案'}</button>
  <div class="play-extras"><span id="time-stat">${formatTime(activePlayTime())}</span><button class="mute" data-act="sound">Ⅱ 暫停／音量</button></div></div></section>`;
 }
 
@@ -1108,7 +1122,7 @@ function panelHTML(){
   if(s.previousEdition&&correct)content='<p>上次答對的題目已計分，請擲骰前進。</p>';
   return `<section class="panel panel-v2">${statusHTML()}<div class="quiz-title">💡 能源知識挑戰</div>
     <div class="quiz-content">
-      <div class="question-meta">已答 ${s.attempts}/50　題號 ${q.id}　${q.type==='multi'?'複選・選出全部正解':'單選'}　${q.level}</div>
+      <div class="question-meta">${s.reviewRound?'複習挑戰':'已答 '+s.attempts+'/50'}　題號 ${q.id}　${q.type==='multi'?'複選・選出全部正解':'單選'}　${q.level}</div>
       <div class="question question-v2" ${s.previousEdition?"hidden":""}>${promptHTML(q)}</div>${content}
     </div><div class="dice-zone">
       <button class="dice-v2" data-act="${wrong?'next':'roll'}" ${correct||wrong?'':'disabled'}>
@@ -1126,7 +1140,7 @@ function finishHTML(){
    <img src="證書底圖_v2.png" alt="能源守護者挑戰證書">
    <div class="certificate-name" style="font-size:${size}cqw">${escapeHTML(identity)}</div>
    <div class="certificate-results">
-     <span>答對題數<b>${s.correct} / ${s.attempts}</b></span>
+     <span>${s.reviewRound?'首輪答對':'答對題數'}<b>${s.correct} / ${s.attempts}</b></span>
      <span>正確率<b>${accuracy}%</b></span>
      <span>能源徽章<b>${s.badges.length} / 5</b></span>
      <span>實際遊玩時間<b>${formatTime(s.elapsed)}</b></span>
