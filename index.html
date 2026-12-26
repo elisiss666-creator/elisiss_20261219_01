@@ -284,7 +284,32 @@ const clamp=n=>Math.max(0,Math.min(60,n));
 const now=()=>Date.now();
 let s=null,modal=null,mini=null,playingAudio=null,interval=null,storageError=false;
 const fresh=()=>({edition:3,revision:2,mistakes:[],points:0,misses:0,screen:'intro',character:0,pos:0,correct:0,attempts:0,wrong:0,help:1,phase:'answer',qid:null,deck:[],options:[],selected:[],leftOrder:[],rightOrder:[],pairs:[],order:[],orderPicked:[],removed:[],inventory:[],badges:[],lastBack:null,pendingDice:null,usedItemTurn:false,rollValue:0,pendingEvent:null,readAt:0,startedAt:null,elapsed:0,sound:true,finished:false});
-function save(){pushProgress();try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){storageError=true;$('#save-note')?.classList.remove('hidden')}}
+function activePlayTime(run=s){
+  return run.elapsed+(run.startedAt===null?0:Math.max(0,performance.now()-run.startedAt));
+}
+function startPlayClock(){
+  if(s.screen==='play'&&!s.finished&&!document.hidden&&!$('#mixer')&&s.startedAt===null){
+    s.startedAt=performance.now();
+  }
+}
+function stopPlayClock(){
+  s.elapsed=activePlayTime();
+  s.startedAt=null;
+}
+function checkpointLocal(){
+  try{
+    localStorage.setItem(SAVE,JSON.stringify({...s,elapsed:activePlayTime(),startedAt:null}));
+  }catch(e){
+    storageError=true;
+    $('#save-note')?.classList.remove('hidden');
+  }
+}
+let lastCloudCheckpoint=0;
+function save(){
+  checkpointLocal();
+  lastCloudCheckpoint=performance.now();
+  pushProgress();
+}
 function load(){try{const v=JSON.parse(localStorage.getItem(SAVE));if(v&&v.screen&&Array.isArray(v.deck))return {...fresh(),...v,edition:v.edition||2,revision:v.revision||1,help:Math.min(1,Math.max(0,Number(v.help)||0))}}catch(e){storageError=true}return fresh()}
 const mix={music:true,effects:true,bgm:57,sfx:95};
 try{Object.assign(mix,JSON.parse(localStorage.getItem('islandAudio1')))}catch{}
@@ -305,8 +330,8 @@ document.addEventListener('visibilitychange',()=>{if(theme)syncTheme()});
 window.addEventListener('pagehide',()=>theme?.pause());
 function pauseMenu(){
  if(modal||moving||document.querySelector('#mixer'))return;
- const clock=s.screen==='play'&&s.startedAt;
- if(clock){s.elapsed+=now()-clock;s.startedAt=null;save()}
+ const clock=s.screen==='play'&&s.startedAt!==null;
+ if(clock){stopPlayClock();save()}
  const box=document.createElement('dialog');
  box.id='mixer';
  box.innerHTML='<h2>冒險暫停</h2>'+[['music','bgm','背景音樂'],['effects','sfx','遊戲音效']].map(([key,id,label])=>`<section><label for="${id}">${label}</label><button aria-label="${label}開關" aria-pressed="${mix[key]}" data-switch="${key}">${mix[key]?'開啟':'關閉'}</button><input type="range" min="0" max="100" id="${id}" value="${mix[id]}"><output>${mix[id]}%</output></section>`).join('')+'<button class="primary">繼續冒險</button>';
@@ -358,14 +383,23 @@ function pauseMenu(){
    if(box.returnValue==='home'){stopSound();s.screen='intro';render();return}
    if(box.returnValue==='restart'){stopSound();startSession(s.group,s.heroName,s.guest);return}
  }
- box.onclose=()=>{box.remove();if(clock){s.startedAt=now();save()}};
+ box.onclose=()=>{box.remove();if(clock){startPlayClock();save()}};
  box.showModal();
 }
 function sound(name){if(!mix.effects)return;try{if(playingAudio){playingAudio.pause();playingAudio.currentTime=0}let a=new Audio('sound/'+name+'.mp3');activeFX=name;playingAudio=a;balance();a.play().catch(()=>{})}catch(e){}}
 function stopSound(){if(playingAudio){playingAudio.pause();playingAudio.currentTime=0}}
-function startTimer(){clearInterval(interval);interval=setInterval(()=>{if(s.screen==='play'&&!s.finished&&s.startedAt){$('#time-stat')&&( $('#time-stat').textContent=formatTime(now()-s.startedAt+s.elapsed))}},1000)}
+function startTimer(){
+  clearInterval(interval);
+  interval=setInterval(()=>{
+    if(s.screen!=='play'||s.finished||s.startedAt===null||document.hidden)return;
+    const label=$('#time-stat');
+    if(label)label.textContent=formatTime(activePlayTime());
+    if(performance.now()-lastCloudCheckpoint>=15000)save();
+    else checkpointLocal();
+  },1000);
+}
 function formatTime(ms){let z=Math.floor(ms/1000);return `${Math.floor(z/60)}分${String(z%60).padStart(2,'0')}秒`}
-function setScreen(x){s.screen=x;save();render()}
+function setScreen(x){if(s.screen==='play'&&x!=='play')stopPlayClock();s.screen=x;save();render()}
 function current(){return QUESTIONS.find(q=>q.id===s.qid)}
 function pickQuestion(){
   if(s.pos>=60) return complete();
@@ -389,7 +423,7 @@ function newGame(){
 function resume(){
   if(!s.qid&&s.runId)return setScreen(['choose','tutorial'].includes(s.screen)?s.screen:'story');
   s.screen='play';
-  s.startedAt=now();
+  startPlayClock();
   if(s.pos>=60) return complete();
   if(s.phase==='answer' && s.attempts>=50) return complete(false);
   if(s.phase==='legacyRoll'){s.phase='correct';s.previousEdition=true}
@@ -666,7 +700,7 @@ function rankings(records=leaders(),message='',legacy=false){
   return `<main class="guide"><section class="journal podium">
     <header><img src="characters_v2/阿材.png" alt=""><div><h1>能源英雄榜</h1>
     <strong>${cloud.url?"全校":"本機"}前 20 名 · ${legacy?"舊版時間榜":"分數優先，同分比時間"}</strong></div><img src="characters_v2/小晴.png" alt=""></header>
-    <div class="scores"><table><thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>分數</th><th>通關時間</th></tr></thead>
+    <div class="scores"><table><thead><tr><th>名次</th><th>班級</th><th>姓名</th><th>分數</th><th>實際遊玩時間</th></tr></thead>
     <tbody>${rows||'<tr><td colspan="5">'+(message||'第一位能源英雄會是誰呢？')+'</td></tr>'}</tbody></table></div>
     <p>同班同名保留最佳成績。${cloud.url?'<button class="secondary" data-act="rank">更新排名</button>':"僅顯示此瀏覽器的紀錄。"}</p>
     <button class="adventure" data-act="back-cover">回到封面</button>
@@ -679,7 +713,7 @@ function closeModal(){modal=null;$('#overlay')?.remove()}
 function move(delta,{event=false}={}){let old=s.pos;if(delta<0){if(s.inventory.includes('shield')){s.inventory.splice(s.inventory.indexOf('shield'),1);openModal({icon:'🛡️',title:'防護盾啟動',body:`成功抵銷倒退 ${-delta} 格。${event?'事件原因仍值得思考。':'請閱讀解析並完成訂正。'}`,buttons:[{label:'知道了',run:()=>{}}]});sound('positive');save();render();return} s.lastBack=old}else s.lastBack=null;s.pos=clamp(s.pos+delta);save();render();if(s.pos>=60)complete()}
 function complete(won=true){
   if(s.finished)return;
-  if(s.startedAt)s.elapsed+=now()-s.startedAt;
+  stopPlayClock();
   Object.assign(s,{startedAt:null,finished:true,screen:won?'finish':'failed'});
   stopSound();
   sound(won?'finish':'wrong');
@@ -888,7 +922,7 @@ if(act==='chapter-next'||act==='chapter-back'){
   save();render();
   return;
 }
-if(act==='story'){setScreen('story');return}if(act==='tutorial'){setScreen('tutorial');return}if(act==='choose'){setScreen('choose');return}if(act==='character'){s.character=i;save();sound('select');render();return}if(act==='begin'){s.screen='play';s.startedAt=now();s.elapsed=0;pickQuestion();render();startTimer();return}if(act==='resume'){openEntry(true);return}if(act==='sound'){pauseMenu();return}if(act==='option'){let q=current();if(!['answer','incorrect'].includes(s.phase))return;if(s.drill){s.selected=[i]}else if(q.type==='single')s.selected=[i];else s.selected=s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i];
+if(act==='story'){setScreen('story');return}if(act==='tutorial'){setScreen('tutorial');return}if(act==='choose'){setScreen('choose');return}if(act==='character'){s.character=i;save();sound('select');render();return}if(act==='begin'){s.screen='play';s.elapsed=0;startPlayClock();pickQuestion();render();startTimer();return}if(act==='resume'){openEntry(true);return}if(act==='sound'){pauseMenu();return}if(act==='option'){let q=current();if(!['answer','incorrect'].includes(s.phase))return;if(s.drill){s.selected=[i]}else if(q.type==='single')s.selected=[i];else s.selected=s.selected.includes(i)?s.selected.filter(x=>x!==i):[...s.selected,i];
   save();
   for(const option of root.querySelectorAll('[data-act="option"]')){
     const selected=s.selected.includes(Number(option.dataset.i));
@@ -897,7 +931,12 @@ if(act==='story'){setScreen('story');return}if(act==='tutorial'){setScreen('tuto
   }
   return;
 }if(act==='submit'){submit();return}if(act==='help'){hint();return}if(act==='roll'){roll();return}if(act==='resume-turn'){resumeTurn();return}if(act==='use-item'){useItem(i);return}if(act==='match-left'){s.selected=[i];render();return}if(act==='match-right'){if(!s.selected.length)return;s.pairs.push([s.selected[0],i]);s.selected=[];let q=current();if(s.pairs.length===q.left.length){s.attempts++;s.pairs.every(p=>p[0]===p[1])?correct():wrong()}else{save();render()}return}if(act==='order'){let q=current();s.orderPicked.push(i);if(i!==s.orderPicked.length-1){s.attempts++;wrong()}else if(s.orderPicked.length===q.steps.length){s.attempts++;correct()}else{save();render()}return}if(act==='catch-start'){startCatch();return}if(act==='home'){setScreen('intro');return}});
-document.addEventListener('visibilitychange',()=>{if(!s)return;if(document.hidden&&s.startedAt){s.elapsed+=now()-s.startedAt;s.startedAt=null;save()}else if(!document.hidden&&!document.querySelector('#mixer')&&s.screen==='play'&&!s.startedAt){s.startedAt=now();save()}});
+document.addEventListener('visibilitychange',()=>{
+  if(!s||s.screen!=='play'||s.finished)return;
+  if(document.hidden)stopPlayClock();
+  else startPlayClock();
+  save();
+});
 const drills={"1": [["圖書館三年的用電量為5、4、6萬度，哪句描述符合紀錄？", "先減少再增加，最後一年最高", "每年都在增加，最後一年最高", "先增加再減少，第一年最高", "先比較第一、二筆，再比較第二、三筆。", "把每一段的變化分開看，最後再找最大值。"], ["四季發電量為6、8、7、9萬度。哪一季比前一季少？", "第三季", "第二季", "第四季", "依序比較相鄰兩季。", "第二季是8，第三季降到7，只有這一段下降。"]], "16": [["圖書館三年的用電量為5、4、6萬度，哪句描述符合紀錄？", "先減少再增加，最後一年最高", "每年都在增加，最後一年最高", "先增加再減少，第一年最高", "先比較第一、二筆，再比較第二、三筆。", "把每一段的變化分開看，最後再找最大值。"], ["用電量從100度變為101度，哪個標題最貼切？", "用電略有增加", "用電接近兩倍", "用電略有減少", "先看方向，再看變化大小。", "比起原有100度，只增加1度，屬於小幅變化。"]], "39": [["圖書館三年的用電量為5、4、6萬度，哪句描述符合紀錄？", "先減少再增加，最後一年最高", "每年都在增加，最後一年最高", "先增加再減少，第一年最高", "先比較第一、二筆，再比較第二、三筆。", "把每一段的變化分開看，最後再找最大值。"], ["全校多用10度，冷氣多用6度。其他設備合計如何變化？", "多用4度", "少用4度", "多用16度", "總增加量已包含冷氣增加量。", "10度中扣除冷氣的6度，還有4度來自其他設備。"]], "2": [["活動中心兩週的天氣與開放時間相近，第二週用電變多，哪項紀錄最能解釋？", "新裝的除濕機整週持續運轉", "原本的照明改用省電燈管", "縮短走廊電燈的開啟時間", "找出有改變而且需要用電的活動。", "比較條件相近時，新增的用電設備可能造成差異。"], ["同樣上課八小時，週二比週一多用電。哪項變化最能解釋？", "週二多開兩臺除濕機", "週二提早關閉投影機", "週二少開兩排日光燈", "看哪項變化會增加用電。", "新增運轉中的電器會增加用電，另外兩項會減少用電。"]], "3": [["社區預估夜間用電將增加，哪項安排有助補足供電？", "事先安排可支援供電的機組", "將檢修期間的供電量列入統計", "調整各地電表抄表時間", "想想哪個做法能實際增加可用的電。", "調度其他機組可補足需求或檢修期間的供電缺口。"], ["哪個計畫可以新增發電來源？", "在車棚屋頂裝設光電板", "把廣場路燈換成省電燈", "調整圖書館冷氣開放時間", "分清供電和節電。", "光電板能產生電力，其餘做法主要改變用電需求。"]], "6": [["社區預估夜間用電將增加，哪項安排有助補足供電？", "事先安排可支援供電的機組", "將檢修期間的供電量列入統計", "調整各地電表抄表時間", "想想哪個做法能實際增加可用的電。", "調度其他機組可補足需求或檢修期間的供電缺口。"], ["檢修前，電力公司發現晚間供電最吃緊。哪個安排最有幫助？", "讓備用機組在傍晚前就緒", "把備用機組也排在晚間檢修", "等晚間尖峰過後再啟動備援", "找出最需要支援的時間。", "備援必須趕在供電缺口出現前準備好。"]], "4": [["農場使用燃煤電廠供應的電操作抽水機，哪句能源關係正確？", "煤炭的能量在電廠轉成電能", "煤炭直接沿管線送到用電設備", "先把煤炭送到變電站再燃燒", "把發電的燃料與送到設備的能量分開看。", "電廠利用煤炭釋放的能量發電，電線輸送的是電能。"], ["電廠燃燒煤炭加熱水，接著如何發電？", "用蒸氣推動渦輪帶動發電機", "用煙囪收集廢氣直接送入電網", "把燃燒產生的熱水送到插座", "找出能讓發電機轉動的力量。", "燃煤產生熱，水受熱成為蒸氣，推動渦輪帶動發電機。"]], "12": [["農場使用燃煤電廠供應的電操作抽水機，哪句能源關係正確？", "煤炭的能量在電廠轉成電能", "煤炭直接沿管線送到用電設備", "先把煤炭送到變電站再燃燒", "把發電的燃料與送到設備的能量分開看。", "電廠利用煤炭釋放的能量發電，電線輸送的是電能。"], ["電廠燃燒煤炭加熱水，接著如何發電？", "用蒸氣推動渦輪帶動發電機", "用煙囪收集廢氣直接送入電網", "把燃燒產生的熱水送到插座", "找出能讓發電機轉動的力量。", "燃煤產生熱，水受熱成為蒸氣，推動渦輪帶動發電機。"]], "5": [["運油船延誤，離島發電站要估計燃料還能用多久，應查什麼？", "現有燃料數量與每日使用量", "每次進貨數量與每日使用量", "儲存設備容量與上次進貨量", "同一批燃料，用得快慢會影響能撐多久。", "要一起知道剩多少、每天用多少，才能估計可供應的天數。"], ["存油可用六天，補給船延後四天抵達。每天用量不變，能否撐到補給？", "可以，約剩兩天份", "不行，還差兩天份", "可以，剛好用完油", "把可用天數和等待天數排在一起。", "六天份用掉四天份，還有兩天份。"]], "40": [["運油船延誤，離島發電站要估計燃料還能用多久，應查什麼？", "現有燃料數量與每日使用量", "每次進貨數量與每日使用量", "儲存設備容量與上次進貨量", "同一批燃料，用得快慢會影響能撐多久。", "要一起知道剩多少、每天用多少，才能估計可供應的天數。"], ["存油可用六天，補給船延後四天抵達。每天用量不變，能否撐到補給？", "可以，約剩兩天份", "不行，還差兩天份", "可以，剛好用完油", "把可用天數和等待天數排在一起。", "六天份用掉四天份，還有兩天份。"]], "7": [["晴天時兩組相同面板發電不同，哪個現象可能解釋較少的一組？", "樹影在白天長時間遮住面板", "附近教室改用省電燈具", "住戶減少了白天用電量", "找出會影響面板接收日照的因素。", "遮蔭會減少面板收到的陽光，進而影響發電量。"], ["兩組光電板條件相同，甲照到全天陽光，乙下午被遮住。預期如何？", "甲全天發電較多", "乙全天發電較多", "面積相同就一樣多", "比較兩組收到陽光的時間。", "乙下午被遮蔽，接收的陽光較少。"]], "31": [["晴天時兩組相同面板發電不同，哪個現象可能解釋較少的一組？", "樹影在白天長時間遮住面板", "附近教室改用省電燈具", "住戶減少了白天用電量", "找出會影響面板接收日照的因素。", "遮蔭會減少面板收到的陽光，進而影響發電量。"], ["兩組光電板條件相同，甲照到全天陽光，乙下午被遮住。預期如何？", "甲全天發電較多", "乙全天發電較多", "面積相同就一樣多", "比較兩組收到陽光的時間。", "乙下午被遮蔽，接收的陽光較少。"]], "8": [["停車場更換一批舊太陽能板，如何讓材料有機會再利用？", "交給合格回收單位分類處理", "依照面板年齡直接整批報廢", "將所有面板暫存在原地等候", "回收前要考慮材料分類與妥善處理。", "專業分類與回收可讓可用材料再利用，也降低任意棄置的風險。"], ["檢查後發現部分面板仍能安全使用，哪種處理較能保留資源？", "合格的續用，損壞的送專業回收", "所有面板同時拆解回收材料", "只按出廠年份決定是否報廢", "先看檢查結果，再考慮用途。", "安全可用的面板能延長使用年限，損壞的再由專業人員處理。"]], "42": [["停車場更換一批舊太陽能板，如何讓材料有機會再利用？", "交給合格回收單位分類處理", "依照面板年齡直接整批報廢", "將所有面板暫存在原地等候", "回收前要考慮材料分類與妥善處理。", "專業分類與回收可讓可用材料再利用，也降低任意棄置的風險。"], ["檢查後發現部分面板仍能安全使用，哪種處理較能保留資源？", "合格的續用，損壞的送專業回收", "所有面板同時拆解回收材料", "只按出廠年份決定是否報廢", "先看檢查結果，再考慮用途。", "安全可用的面板能延長使用年限，損壞的再由專業人員處理。"]], "9": [["研究員要判斷山脊是否適合長期風力發電，哪份資料最直接？", "多個季節的風速與風向紀錄", "每年風速最高那天的測量結果", "一天內每小時的現場風速資料", "長期結論需要涵蓋不同時間的觀察。", "多季節風況比短期印象更能反映長期風力資源。"], ["冬季測得強風，能直接推論全年風力穩定嗎？", "還要比較其他季節的風速", "只要增加冬季測站就可以", "只要同一天測量多次就可以", "觀察時間是否涵蓋一年？", "增加同季測量仍無法代表其他季節。"]], "10": [["研究員要判斷山脊是否適合長期風力發電，哪份資料最直接？", "多個季節的風速與風向紀錄", "每年風速最高那天的測量結果", "一天內每小時的現場風速資料", "長期結論需要涵蓋不同時間的觀察。", "多季節風況比短期印象更能反映長期風力資源。"], ["下午兩點風機停轉，想知道是否因風太弱，應優先比對哪份紀錄？", "當時機組旁的風速", "上個月全場平均風速", "當天市區的最高風速", "比對時間和地點。", "同地點、同時段的風速最能檢查當時是否風弱。"]], "21": [["研究員要判斷山脊是否適合長期風力發電，哪份資料最直接？", "多個季節的風速與風向紀錄", "每年風速最高那天的測量結果", "一天內每小時的現場風速資料", "長期結論需要涵蓋不同時間的觀察。", "多季節風況比短期印象更能反映長期風力資源。"], ["冬季測得強風，能直接推論全年風力穩定嗎？", "還要比較其他季節的風速", "只要增加冬季測站就可以", "只要同一天測量多次就可以", "觀察時間是否涵蓋一年？", "增加同季測量仍無法代表其他季節。"]], "11": [["學生要把能在短時間持續自然補充的能源放在一起，哪組適合？", "河流水力與太陽能", "天然氣與太陽能", "河流水力與煤炭", "判斷來源能否在短時間由自然持續補充。", "陽光及水循環能持續提供能源，煤炭、天然氣形成則需很長時間。"], ["風能、石油、水力之中，哪個來源形成的時間特別長？", "石油", "水力", "風能", "想想哪一項需要長時間的地質作用。", "石油形成需漫長時間，風與水流可持續由自然補充。"]], "30": [["學生要把能在短時間持續自然補充的能源放在一起，哪組適合？", "河流水力與太陽能", "天然氣與太陽能", "河流水力與煤炭", "判斷來源能否在短時間由自然持續補充。", "陽光及水循環能持續提供能源，煤炭、天然氣形成則需很長時間。"], ["風能、石油、水力之中，哪個來源形成的時間特別長？", "石油", "水力", "風能", "想想哪一項需要長時間的地質作用。", "石油形成需漫長時間，風與水流可持續由自然補充。"]], "13": [["溫泉區要評估地下熱能能否用來發電，哪項調查最直接？", "地下熱水的溫度及供應狀況", "當地全年平均氣溫及日照時數", "地面溪流的流速及河床的落差", "地熱評估要查地下可利用的熱。", "地下溫度、熱水供應是評估地熱的重要資料，仍需專業探勘。"], ["地熱探勘資料中，哪一地最值得進一步調查？", "地下高溫且有穩定熱水", "地表炎熱且全年日照長", "附近風強且沿岸潮差大", "地熱的熱來自哪裡？", "地下高溫與熱水是直接線索，日照與風況屬其他資源。"]], "14": [["能源運輸可能因國際事件受阻，平時哪項安排能降低風險？", "分散供應來源並維持備用量", "在同一港口增加卸貨設備", "將燃料集中向單一供應商採購", "避免所有供應都依靠同一條路。", "多元來源與適當儲備可減少單一供應中斷帶來的衝擊。"], ["供應商有三家，卻都從同一港口進貨。哪個風險仍存在？", "港口關閉會同時影響三家", "一家漲價必使三家都停運", "三家供貨一定會耗盡庫存", "看看三家共同倚靠的環節。", "供應商分散，運輸路線卻仍集中在同一港口。"]], "15": [["學校增加太陽能供電後，還需什麼資料才能判斷外購電是否減少？", "同期總用電與其他來源供電量", "去年單月的最高用電量", "今年新增發電設備的數量", "一種來源增加時，總需求也可能變化。", "總需求若同時成長，新增再生能源不一定等量取代原來源。"], ["昨天用電10度，其中風電2度。今天用電12度，其中風電4度。其餘全是燃煤，兩次燃煤發電量如何？", "一樣多", "多了2度", "少了2度", "分別從總量扣掉風電。", "兩次扣除風電後都剩8度，新增風電剛好供應增加的需求。"]], "44": [["學校增加太陽能供電後，還需什麼資料才能判斷外購電是否減少？", "同期總用電與其他來源供電量", "去年單月的最高用電量", "今年新增發電設備的數量", "一種來源增加時，總需求也可能變化。", "總需求若同時成長，新增再生能源不一定等量取代原來源。"], ["昨天用電10度，其中風電2度。今天用電12度，其中風電4度。其餘全是燃煤，兩次燃煤發電量如何？", "一樣多", "多了2度", "少了2度", "分別從總量扣掉風電。", "兩次扣除風電後都剩8度，新增風電剛好供應增加的需求。"]], "17": [["颱風後電廠運轉正常，斷線的街道仍停電，哪句解釋適合？", "電還需要完整輸送路線才能送達", "這條街需要先增加發電機組", "需要先把整個電廠重新啟動", "分清楚能發出電與能把電送到家。", "供電要有發電及完整的輸配電路線，斷線會阻斷送電。"], ["同一電廠供電，甲街正常、乙街停電，優先檢查哪裡？", "通往乙街的分支線路", "通往甲街的分支線路", "全市發電廠的煤炭存量", "先圈出停電的範圍。", "只有乙街停電，先查乙街專用的供電路線最直接。"]], "28": [["颱風後電廠運轉正常，斷線的街道仍停電，哪句解釋適合？", "電還需要完整輸送路線才能送達", "這條街需要先增加發電機組", "需要先把整個電廠重新啟動", "分清楚能發出電與能把電送到家。", "供電要有發電及完整的輸配電路線，斷線會阻斷送電。"], ["同一電廠供電，甲街正常、乙街停電，優先檢查哪裡？", "通往乙街的分支線路", "通往甲街的分支線路", "全市發電廠的煤炭存量", "先圈出停電的範圍。", "只有乙街停電，先查乙街專用的供電路線最直接。"]], "34": [["颱風後電廠運轉正常，斷線的街道仍停電，哪句解釋適合？", "電還需要完整輸送路線才能送達", "這條街需要先增加發電機組", "需要先把整個電廠重新啟動", "分清楚能發出電與能把電送到家。", "供電要有發電及完整的輸配電路線，斷線會阻斷送電。"], ["同一電廠供電，甲街正常、乙街停電，優先檢查哪裡？", "通往乙街的分支線路", "通往甲街的分支線路", "全市發電廠的煤炭存量", "先圈出停電的範圍。", "只有乙街停電，先查乙街專用的供電路線最直接。"]], "18": [["兩鎮用電相同，甲較依賴進口燃料，還要查什麼來評估供應風險？", "燃料儲備及其他來源支援能力", "各地發電廠占用的土地面積", "兩鎮上一年度的平均電費", "來源比例之外，也要看中斷時有沒有備援。", "風險評估需兼顧來源、儲備與其他來源的支援能力。"], ["兩鎮各用10度電，甲用天然氣發電7度，乙用2度。天然氣短缺且沒有備援，誰較受影響？", "甲鎮", "乙鎮", "兩鎮相同", "看各鎮靠天然氣供應幾度。", "總量相同，甲鎮有較多電力依靠天然氣。"]], "19": [["比較上午和下午的面板發電，怎樣記錄比較公平？", "使用相同設備並記錄相同時長", "上午記錄四小時下午記錄一小時", "晴天換大面板多雲天換小面板", "每次觀察的設備和時間長度要能比較。", "控制設備與記錄時長，可減少與比較目標無關的差異。"], ["要比較晴天與陰天發電，晴天記錄上午9至11點，陰天應選哪段？", "上午9至11點", "上午8至9點", "下午1至3點", "時長和時段都要對齊。", "同時段同長度可減少太陽位置造成的差異。"]], "20": [["電廠發電比附近住戶用電多，哪項發現能說明電沒有全被浪費？", "部分電力經電網供應其他地方", "電廠有能力提高發電量", "周邊住戶改用了節能電器", "確認紀錄是否涵蓋所有用電去處。", "發電可能供應不同地區或對外售電，不能只用局部用電推算浪費。"], ["某廠發電10度，自用3度，送入電網7度。哪句正確？", "廠外可獲得7度電", "廠內共用了7度電", "有3度電沒被使用", "區分廠內和廠外。", "3度自用、7度送出，合計正好是10度。"]], "48": [["電廠發電比附近住戶用電多，哪項發現能說明電沒有全被浪費？", "部分電力經電網供應其他地方", "電廠有能力提高發電量", "周邊住戶改用了節能電器", "確認紀錄是否涵蓋所有用電去處。", "發電可能供應不同地區或對外售電，不能只用局部用電推算浪費。"], ["某廠發電10度，自用3度，送入電網7度。哪句正確？", "廠外可獲得7度電", "廠內共用了7度電", "有3度電沒被使用", "區分廠內和廠外。", "3度自用、7度送出，合計正好是10度。"]], "22": [["水力不用付錢買雨水，就完全沒有發電成本嗎？哪項資料最相關？", "設備建造費與後續維修支出", "歷年不同季節的發電度數", "附近住戶每月繳交的電費", "免費的自然來源之外，還有哪些必要支出？", "能源來源免費，仍需支付建設、操作及維修等費用。"], ["風場今年沒有買燃料，卻仍有支出，最可能是哪項？", "更換磨損的葉片", "向供應商購買海風", "補充發電用的煤炭", "想想設備長期運轉會怎樣。", "葉片有維護與更換成本，即使風本身免費。"]], "23": [["兩個月電費下降，要確認是否真的少用電，最先看什麼？", "相同天數的實際用電度數", "兩個月份的平均每度電價", "兩個月份的電費折扣金額", "金額和用電量不是同一件事。", "電價與計費天數會影響費用，先比較相近期間的用電度數。"], ["兩期天數相同，用電都為80度，第二期費用較低。能確定什麼？", "用電量沒有改變", "第二期使用度數較低", "第二期電器效率提高", "先找電表度數。", "兩期度數相同，金額下降不代表少用了電。"]], "24": [["某設備利用漲退潮的水位落差發電，評估新地點應優先查什麼？", "不同潮次的高低水位差紀錄", "海灣全年平均的海水深度", "海灣每月最大的海浪高度", "題目指定利用的是潮水高低的差距。", "利用潮差的設備需要適當的水位落差，也須評估環境與工程條件。"], ["甲灣漲潮4公尺、退潮1公尺，乙灣漲潮5公尺、退潮4公尺。哪裡潮差大？", "甲灣", "乙灣", "兩灣相同", "比較各地高低水位的差距。", "甲灣差3公尺，乙灣差1公尺。"]], "25": [["要了解全年級的節電意見，哪種問卷發法較合適？", "從各班或各區抽取不同成員", "只訪問主動參加環保社的人", "只訪問已贊成節電活動的人", "被訪問的人要能涵蓋不同想法。", "只問特定立場的人容易有偏差，抽取不同群體較能反映整體。"], ["想知道全校對節電的意見，哪種抽樣較能涵蓋全校？", "各年級都抽幾班", "只問人數最多的班", "只問六年級所有人", "樣本有沒有涵蓋不同年級？", "即使問很多人，只問同一年級仍可能漏掉其他意見。"]], "26": [["班級日誌顯示週五多用了8度電。哪項紀錄最值得追查？", "放學後多開了兩小時冷氣", "週五少使用了一節課的電腦", "午休時提早關了教室的燈", "把時間變化和用電方向連起來。", "使用時間延長會增加用電，縮短則通常減少。"], ["同樣上課八小時，週二比週一多用電。哪項變化最能解釋？", "週二多開兩臺除濕機", "週二提早關閉投影機", "週二少開兩排日光燈", "看哪項變化會增加用電。", "新增運轉中的電器會增加用電，另外兩項會減少用電。"]], "27": [["午休時冷氣運轉，哪項調整較能減少不必要的耗電？", "關妥門窗並避免設定過低溫度", "打開窗戶並把溫度調得更低", "保持門窗全開並加長運轉時間", "想想冷空氣外流會讓設備多做多少工作。", "關門窗和適當設定可減少冷氣負擔，無人時也應關閉。"], ["全班要離開教室兩小時，怎麼做較節電？", "關閉冷氣，回來再開", "把設定溫度降低兩度", "保持原溫度開著冷氣", "這段時間有誰需要冷氣？", "長時間無人使用時，可避免持續冷房。"]], "29": [["燃油和天然氣用於火力發電，有哪項共同特性？", "使用燃料並需注意燃燒的排放", "不消耗燃料且不必處理排放", "用完後幾天內就由自然補回", "觀察火力設備的能源如何被使用。", "化石燃料火力發電需要消耗燃料，也需處理燃燒帶來的排放。"], ["天然氣和煤炭都能發電，哪個說法正確？", "兩者燃燒都會產生二氧化碳", "只有固體燃料會產生二氧化碳", "天然氣在使用後很快自然補回", "兩者都含碳。", "兩種化石燃料燃燒都有碳排放。"]], "32": [["屋頂有太陽能熱水器與發電板，哪句介紹適合？", "集熱設備利用熱，發電板供電", "集熱設備供電，發電板只供熱", "兩種設備都只能供應熱水", "辨認設備最後提供的是熱水還是電力。", "太陽能可用來集熱或發電，兩種設備的用途不同。"], ["想讓淋浴用水直接吸收日照的熱，應選哪種設備？", "太陽能集熱器", "太陽光電逆變器", "儲電用的電池組", "最終需要的是熱還是電？", "集熱器能利用陽光加熱水。"]], "33": [["大型葉片要由貨車運過山路，規劃前最應查什麼？", "道路寬度及彎道轉彎的空間", "山頂風速與全年發電量", "機組運轉的噪音與住宅距離", "長形貨物通過彎道需要足夠的空間。", "路寬、彎道、坡度及承重都會影響大型設備運輸。"], ["兩條路同寬，一條急彎多，另一條平直。運長葉片還要特別注意什麼？", "轉彎時尾端掃過的範圍", "抵達後當天的平均風速", "附近住戶每天的用電量", "想像長物體轉過彎道。", "長形貨物轉彎時需要額外的空間。"]], "35": [["風力與太陽能的發電量每天不同，哪句說明較合理？", "自然來源可補充，供應條件仍會變", "只要能源可再生，發電量就固定", "發電量一旦下降，能源就已用完", "來源能補充，是否就表示每天條件都相同？", "再生能源仍受風、日照、雨量等條件影響，可再生不等於固定發電。"], ["水力是再生能源，為何乾季發電可能變少？", "可利用的水流量減少", "水力變成不可再生能源", "水的循環從此完全停止", "能持續補充和每季一樣多是兩件事。", "季節改變會影響水量，能源分類仍相同。"]], "50": [["風力與太陽能的發電量每天不同，哪句說明較合理？", "自然來源可補充，供應條件仍會變", "只要能源可再生，發電量就固定", "發電量一旦下降，能源就已用完", "來源能補充，是否就表示每天條件都相同？", "再生能源仍受風、日照、雨量等條件影響，可再生不等於固定發電。"], ["水力是再生能源，為何乾季發電可能變少？", "可利用的水流量減少", "水力變成不可再生能源", "水的循環從此完全停止", "能持續補充和每季一樣多是兩件事。", "季節改變會影響水量，能源分類仍相同。"]], "36": [["哪項沒有插在牆上，運作時仍使用電能？", "使用已充電電池的手電筒", "利用手搖直接推動的紙風車", "靠自然通風擺動的窗邊布簾", "電能可以先儲存在電池中再使用。", "電池能供電，沒有接插座的設備也可能使用電能。"], ["平板拔下充電線後仍會亮，當下由誰供電？", "機身內的充電電池", "剛剛拔下的充電線", "教室內的無線網路", "找出能在機身內儲存能量的零件。", "電池把儲存的化學能轉成電能供平板使用。"]], "37": [["要訪問對風場有不同看法的人，哪種問法較中立？", "你認為這個方案會帶來哪些影響", "為了地方發展你一定會支持吧", "大家都需要電你怎麼能反對呢", "檢查問句有沒有先替受訪者選好立場。", "開放問影響，可讓受訪者提出好處、困難及自己的理由。"], ["哪句訪談問題暗示受訪者應該支持計畫？", "為了穩定供電，你也會贊成吧？", "你對供電計畫有哪些看法？", "你希望計畫在哪裡做調整？", "找找是否預設了受訪者的立場。", "「也會贊成吧」暗示對方應該贊成。"]], "38": [["社區把部分機車換為電動機車，評估能源影響還要查什麼？", "充電用電量與供電的能源來源", "目前使用柴油的車輛總數", "原先車隊每年繳納的稅金", "電動交通工具的電也要從某個來源取得。", "電動車減少直接燃油使用，整體能源影響仍與用電量及發電來源有關。"], ["十輛柴油車換掉四輛，改用電動車。路程相同，哪項推測較合理？", "柴油需求減少，充電需求增加", "柴油需求增加，充電需求減少", "柴油需求消失，充電需求不變", "分別數還在用柴油和改用電的車。", "仍有六輛柴油車，另四輛需要充電。"]], "41": [["兩處風機發電不同，除了風速還要查什麼才能判斷原因？", "設備故障及停機維修的紀錄", "去年兩地的用電尖峰時段", "當地住戶平均每月的電費", "發電差距也可能與設備是否正常運轉有關。", "設備故障與停機時間會影響產量，不能只由產量倒推自然條件。"], ["甲場發電較少，也比乙場多停機十天。能斷定甲場自然條件較差嗎？", "還需比較正常運轉時的資料", "直接用全年總量就可以確定", "比較電廠成立年份就能確定", "停機期間能否正常發電？", "運轉天數不同，單看總量無法判斷自然條件。"]], "46": [["兩處風機發電不同，除了風速還要查什麼才能判斷原因？", "設備故障及停機維修的紀錄", "去年兩地的用電尖峰時段", "當地住戶平均每月的電費", "發電差距也可能與設備是否正常運轉有關。", "設備故障與停機時間會影響產量，不能只由產量倒推自然條件。"], ["甲場發電較少，也比乙場多停機十天。能斷定甲場自然條件較差嗎？", "還需比較正常運轉時的資料", "直接用全年總量就可以確定", "比較電廠成立年份就能確定", "停機期間能否正常發電？", "運轉天數不同，單看總量無法判斷自然條件。"]], "43": [["社區辦節電課後用電下降，要查什麼才不會太快歸功於課程？", "同期氣溫與實際使用時數變化", "參與活動的報名人數變化", "節電宣導的次數與活動時長", "看看活動之外，有沒有其他條件也改變。", "氣候、使用時數等會影響用電，效果判斷需檢查其他可能原因。"], ["節電比賽期間氣溫也下降，哪種比較更能看出比賽效果？", "比較氣溫和上課天數相近的月份", "直接拿最炎熱的月份作比較", "只統計比賽當天的參加人數", "先讓其他影響用電的條件接近。", "溫度與上課天數都會改變用電需求。"]], "45": [["想確認節電課後大家真的少開冷氣，哪份資料最有用？", "課前課後相近氣溫下的使用時數", "課後表示願意少開冷氣的人數", "課後能說出節電方法的人數", "觀察實際行動。", "使用紀錄可以檢查習慣是否改變，意願仍需行動驗證。"], ["社區想知道住戶是否真的改變用電習慣，哪項資料最能說明？", "每週實際關掉待機電源的紀錄", "講座結束時簽署節電承諾的人數", "問卷中認同節電很重要的比例", "比較意願與實際行動。", "連續記錄做過的事，比單次表達意願更能反映習慣。"]], "47": [["社區辦節電課後用電下降，要查什麼才不會太快歸功於課程？", "同期氣溫與實際使用時數變化", "參與活動的報名人數變化", "節電宣導的次數與活動時長", "看看活動之外，有沒有其他條件也改變。", "氣候、使用時數等會影響用電，效果判斷需檢查其他可能原因。"], ["甲校用電較多，學生人數也是乙校兩倍。怎樣比較更公平？", "先比較每人平均用電量", "直接用兩校總度數排名", "只比較兩校上次電費金額", "把學校規模也考慮進去。", "先換成每人平均用電，再考慮設備與使用情形。"]], "49": [["復電前備用燃料可能不夠，醫院怎樣降低重要設備斷電風險？", "優先供應救命設備並協調補給", "所有設備照常使用且暫不求援", "先停救命設備以保留裝飾照明", "先分清哪些用途最不能中斷，再找備援。", "有限備援應優先維持重要用途，並及早協調燃料及其他供電支援。"], ["醫院備援可撐四小時，預計六小時復電，哪件事最急迫？", "立刻協調補給並優先維持醫療用電", "等四小時燃料用完再聯絡補給", "先恢復所有非必要設施的照明", "比較備援時數與等待時間。", "可能有兩小時缺口，須提早支援關鍵設備。"]]};
 function startDrill(version){
  s.drill={version,errors:0};
@@ -932,7 +971,7 @@ function drillPanel(q){
  ${done?'<div class="rescue"><b>答對了，已解鎖擲骰！</b><p>'+a+'</p>'+why+'</div>':help+answerHTML({type:'single',options:[a,b,c]})}
  ${original?'<details class="lookback"><summary>📖 重看原題與詳解</summary>'+mistakeHTML(original)+'</details>':''}</div>
  <div class="dice-zone"><button class="dice-v2" data-act="${done?'roll':'practice'}">${done?'🎲 擲骰子':'確認答案'}</button>
- <div class="play-extras"><span id="time-stat">${formatTime(s.elapsed+(s.startedAt?now()-s.startedAt:0))}</span><button class="mute" data-act="sound">Ⅱ 暫停／音量</button></div></div></section>`;
+ <div class="play-extras"><span id="time-stat">${formatTime(activePlayTime())}</span><button class="mute" data-act="sound">Ⅱ 暫停／音量</button></div></div></section>`;
 }
 
 let syncSlot=null;
@@ -948,7 +987,7 @@ function pushProgress(){
  const slot=syncSlot;
  if(!slot||slot.blocked||s.guest||s.screen==='intro'||s.heroName!==slot.student||s.group!==slot.room)return;
  const snapshot=JSON.parse(JSON.stringify(s));
- if(snapshot.startedAt)snapshot.elapsed+=now()-snapshot.startedAt;
+ snapshot.elapsed=activePlayTime();
  snapshot.startedAt=null;
  slot.pending=s.finished?null:snapshot;
  flushSlot(slot);
@@ -1074,7 +1113,7 @@ function panelHTML(){
     </div><div class="dice-zone">
       <button class="dice-v2" data-act="${wrong?'next':'roll'}" ${correct||wrong?'':'disabled'}>
       ${wrong?'確認訂正':correct?'🎲 擲骰子':answer?'答對後擲骰':'移動與事件結算中'}</button>
-      <div class="play-extras"><span id="time-stat">${formatTime(s.elapsed+(s.startedAt?now()-s.startedAt:0))}</span>
+      <div class="play-extras"><span id="time-stat">${formatTime(activePlayTime())}</span>
       <button class="mute" data-act="sound">Ⅱ 暫停／音量</button></div></div></section>`;
 }
 function playHTML(){return `<main class="play play-v2"><div class="layout layout-v2">${boardHTML()}${panelHTML()}</div><p id="save-note" class="small ${storageError?'':'hidden'}">⚠️ 本機儲存不可用，關閉頁面可能失去進度。</p></main>`}
@@ -1090,7 +1129,7 @@ function finishHTML(){
      <span>答對題數<b>${s.correct} / ${s.attempts}</b></span>
      <span>正確率<b>${accuracy}%</b></span>
      <span>能源徽章<b>${s.badges.length} / 5</b></span>
-     <span>通關時間<b>${formatTime(s.elapsed)}</b></span>
+     <span>實際遊玩時間<b>${formatTime(s.elapsed)}</b></span>
    </div><div class="certificate-date">完成日期　${date}</div></div>`;
  return `<main class="finish-screen"><div class="finish-shell">${certificate}
    <div class="finish-actions">${reviewSummary()}${s.heroName?'<p>📸 請將上方證書截圖繳交</p>':''}
@@ -1130,7 +1169,7 @@ function enterHome(){
   render();
 }
 window.addEventListener('pagehide',()=>{
-  if(s.startedAt){s.elapsed+=now()-s.startedAt;s.startedAt=null;save()}
+  if(s.startedAt!==null){stopPlayClock();save()}
 });
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 enterHome();
