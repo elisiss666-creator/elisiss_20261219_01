@@ -263,8 +263,6 @@ dialog.scene-lightbox button{display:block;margin:5px auto 1px;background:#12644
 /* One idea per line in feedback and review */
 .quiz-content .analysis-box,.quiz-content .rescue,.correction .lesson{height:auto;flex:none;text-align:left;overflow-wrap:anywhere;min-width:0}
 .quiz-content .analysis-box{margin-top:22px;padding:28px 14px 14px}
-.answer-strip{margin:12px 0 16px;color:#145639;font-size:clamp(17px,1.32vw,21px);line-height:1.55}
-.answer-strip>div{padding:8px 10px;margin-top:6px;border-left:4px solid #319663;border-radius:5px 12px 12px 5px;background:#e7f7e9;font-weight:700}
 .why-title,.correction .lesson>b{color:#8c4a12}
 .correction .lesson{background:#fff7e2;padding:14px;border-radius:14px;border:1px solid #efd1a2}
 .reading-notes{color:#342d26;font-size:clamp(18px,1.38vw,22px);font-weight:500;line-height:1.75;letter-spacing:.015em;text-align:left}
@@ -280,9 +278,15 @@ dialog.scene-lightbox button{display:block;margin:5px auto 1px;background:#12644
 .quiz-content .analysis-box{background:#fffdf8;border:1px solid #dec6a0;border-radius:16px;padding:16px;margin:6px 0 14px;line-height:1.5;box-shadow:0 3px 7px #694b2512}
 .analysis-box .analysis-title{display:none}
 .answer-strip{font-size:clamp(17px,1.32vw,21px);margin:10px 0 16px}
-.answer-strip>div{display:flex;align-items:baseline;gap:10px;padding:8px 10px;background:#e7f6ec;border:none;color:#154c39;font-weight:650;line-height:1.48}
-.answer-strip>div>span:first-child{flex:none;font-size:16px;line-height:28px;text-indent:8px;width:28px;overflow:hidden;white-space:nowrap;background:#186549;color:white;border-radius:9px}
-.answer-strip>div>span+span{min-width:0}
+.answer-strip>strong{color:#145639}
+.answer-strip ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.answer-row{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:8px;padding:6px 9px;background:#f7f1e7;border:1px solid #e8dccc;border-radius:9px;color:#493e31;line-height:1.45}
+.answer-row.key{grid-template-columns:28px minmax(0,1fr) auto;background:#e7f6ec;border-color:#c0e4cd;color:#154c39;font-weight:700}
+.answer-letter{position:relative;display:grid;place-items:center;min-height:26px;border-radius:7px;background:#eae0d1;color:#554634;font:bold 16px/1 system-ui}
+.answer-row.key .answer-letter{background:#186549;color:white}
+.answer-separator{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.answer-text{align-self:center;overflow-wrap:anywhere}
+.answer-check{display:grid;place-items:center;align-self:center;min-width:24px;min-height:24px;border-radius:50%;background:#186549;color:white;font:bold 16px/1 system-ui}
 .reading-notes{counter-reset:point;font-size:clamp(17px,1.35vw,21px);font-weight:500;line-height:1.65;letter-spacing:normal}
 .reading-notes p,.rescue .reading-notes p{position:relative;padding:9px 5px 9px 39px;margin:0;counter-increment:point;text-wrap:pretty}
 .reading-notes p+p,.rescue .reading-notes p+p{border-top:1px dashed #ccb998;margin:0}
@@ -821,8 +825,14 @@ function readingNotes(text){
  const sentences=String(text).split(/(?<=[。！？；])(?![」』）])/u);
  return '<div class="reading-notes">'+sentences.filter(Boolean).map((line,i)=>'<p'+(labels[i]?' data-notetitle="'+labels[i]+'"':'')+'>'+escapeHTML(line).replace(/\d+(?:[,.]\d+)*(?:萬度|度|小時|公尺|天份|萬元|元|萬噸)/g,'<mark>$&</mark>')+'</p>').join('')+'</div>';
 }
-function answerStrip(answers){
- return '<div class="answer-strip"><strong>正確答案</strong>'+answers.map(a=>'<div><span>'+escapeHTML(a.slice(0,2))+'</span><span>'+escapeHTML(a.slice(2))+'</span>'+'</div>').join('')+'</div>';
+function answerStrip(options, order, correctIndices){
+ const rows=order.map((index, position)=>{
+  const letter='ABCDE'[position];
+  const correct=correctIndices.includes(index);
+  const check=correct?'<span class="answer-check" aria-label="正確答案">✓</span>':'';
+  return `<li class="answer-row${correct?' key':''}"><span class="answer-letter">${letter}<span class="answer-separator">．</span></span><span class="answer-text">${escapeHTML(options[index])}</span>${check}</li>`;
+ });
+ return `<div class="answer-strip"><strong>選項回顧</strong><ul>${rows.join('')}</ul></div>`;
 }
 function sceneButton(key){
  if(!sceneKeys.has(String(key)))return '';
@@ -1059,7 +1069,7 @@ function drillPanel(q){
  return `<section class="panel panel-v2">${statusHTML()}<div class="quiz-title">🌱 換個情境想一想</div>
  <div class="quiz-content"><div class="question-meta">原題 ${q.id}　·　${done?'完成挑戰':d.errors?'一起練習':'新情境挑戰'}　·　單選</div>
  <div class="question question-v2">${promptHTML({id:q.id+'ab'[d.version],prompt,table,ask})}</div>
- ${done?'<div class="rescue"><b>補強完成，接著挑戰下一題！</b>'+answerStrip(['ABC'[s.options.indexOf(key)]+'．'+[a,b,c][key]])+readingNotes(why)+'</div>':help+answerHTML({type:'single',options:[a,b,c]})}
+ ${done?'<div class="rescue"><b>補強完成，接著挑戰下一題！</b>'+answerStrip([a,b,c],s.options,[key])+readingNotes(why)+'</div>':help+answerHTML({type:'single',options:[a,b,c]})}
  ${original?'<details class="lookback"><summary>📖 重看原題與詳解</summary>'+mistakeHTML(original)+'</details>':''}</div>
  <div class="dice-zone"><button class="dice-v2" data-act="${done?'practice-next':'practice'}">${done?'下一題':'確認答案'}</button>
  <div class="play-extras"><span id="time-stat">${formatTime(activePlayTime())}</span><button class="mute" data-act="sound">Ⅱ 暫停／音量</button></div></div></section>`;
@@ -1178,7 +1188,6 @@ function panelHTML(){
   const correct=s.phase==='correct';
   const wrong=s.phase==='incorrect';
   const key=[].concat(q.answer);
-  const solution=s.options.map((ix,j)=>key.includes(ix)?'ABCDE'[j]+'．'+q.options[ix]:'').filter(Boolean);
   let content='';
   if(answer){
     content=answerHTML(q)+`
@@ -1192,7 +1201,7 @@ function panelHTML(){
   }else if(correct){
     content=`<div class="analysis-box"><span class="analysis-title">答案解析</span>
       <b>${s.misses>0?'答對了！留在原格，請前往下一題。':'答對了！'}</b>
-      ${answerStrip(solution)}<strong class="why-title">解題重點</strong>${readingNotes(q.explain)}${dataTable(q.solutionTable)}</div>`;
+      ${answerStrip(q.options,s.options,key)}<strong class="why-title">解題重點</strong>${readingNotes(q.explain)}${dataTable(q.solutionTable)}</div>`;
   }else if(!moving){
     content='<button class="primary" data-act="resume-turn">繼續冒險</button>';
   }
@@ -1279,7 +1288,7 @@ async function openCurrentEdition(){
    const response=await fetch('./version.json?t='+Date.now(),{cache:'no-store',signal:controller.signal});
    if(response.ok){
     const {version}=await response.json();
-    if(!redirected && /^[0-9a-f]{16}$/.test(version) && version!=='1ee00aeed18afcc3'){
+    if(!redirected && /^[0-9a-f]{16}$/.test(version) && version!=='69dc4f605e19f5ae'){
      url.searchParams.set('_energy',version);
      location.replace(url.href);
      return;
